@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+*.duckdb
+*.duckdb.wal
+*.parquet
+# Generated public artifacts are built by `powr publish`; review before committing.
+site/
+# Nothing derived from private repositories belongs in this repository.
+# Private inputs and outputs live in the vault (POWR_HOME, default ~/.powr).
+config.toml

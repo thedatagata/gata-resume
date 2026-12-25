@@ -1,0 +1,34 @@
+# Copy to $POWR_HOME/config.toml (default ~/.powr/config.toml) and edit.
+# The real file names private repositories and personal identities, so it must
+# stay in the vault and never be committed here.
+
+# Strings that must never appear in a public artifact. `powr publish` refuses on any hit.
+deny_terms = ["acme-corp", "payments-service", "/work/acme"]
+
+[identity]
+names = ["Ada Example"]                 # commit author names that are you
+emails = ["ada@example.com"]
+forge_logins = ["ada-example"]          # forge accounts that are you
+bots = ["Claude", "github-actions[bot]"]  # non-human commit authors
+
+[profile.private]
+visibility = "private"
+workspace_root = "/work/acme"           # parent directory of clones and worktrees
+session_sources = ["~/.claude/projects/-work-acme-payments-service"]
+ticket_pattern = "(?i)\\b(pay-\\d+)\\b"  # one capture group: the ticket id
+
+[[profile.private.repos]]
+key = "payments-service"                # directory name of the main clone
+path = "/work/acme/payments-service"
+slug = "acme-corp/payments-service"
+default_branch = "main"
+worktree_prefixes = ["payments-service-"]  # sibling worktree directories
+
+[profile.public]
+visibility = "public"
+
+[[profile.public.repos]]
+key = "my-oss-project"
+path = "/work/oss/my-oss-project"
+slug = "ada-example/my-oss-project"
+default_branch = "main"

@@ -1,0 +1,247 @@
+# Technology fingerprints.
+#
+# [[code]] rules credit a technology only when a file imports one of `modules` AND the
+# lines a developer added refer to a name bound by that import. Touching a file that
+# merely imports an SDK earns nothing.
+#
+# Config technologies (Terraform, CI workflows, Kubernetes, dbt project files, ...) are
+# recognised by path and content in powr/ownership/fingerprint.py, where each change is
+# also classed as structural (the shape of the document changed) or leaf (only values).
+
+# ---- Python -------------------------------------------------------------------------
+[[code]]
+id = "dagster"
+lang = "python"
+modules = ["dagster", "dagster_dbt", "dagster_gcp", "dagster_cloud", "dagster_dlt", "dagster_duckdb", "dagster_pandas", "dagster_postgres", "dagster_aws", "dagster_k8s"]
+
+[[code]]
+id = "airflow"
+lang = "python"
+modules = ["airflow"]
+
+[[code]]
+id = "dbt"
+lang = "python"
+modules = ["dbt", "dagster_dbt"]
+
+[[code]]
+id = "bigquery"
+lang = "python"
+modules = ["google.cloud.bigquery", "google.cloud.bigquery_storage", "google.cloud.bigquery_storage_v1"]
+
+[[code]]
+id = "bigtable"
+lang = "python"
+modules = ["google.cloud.bigtable"]
+
+[[code]]
+id = "pubsub"
+lang = "python"
+modules = ["google.cloud.pubsub", "google.cloud.pubsub_v1"]
+
+[[code]]
+id = "cloud-storage"
+lang = "python"
+modules = ["google.cloud.storage"]
+
+[[code]]
+id = "firestore"
+lang = "python"
+modules = ["google.cloud.firestore", "firebase_admin"]
+
+[[code]]
+id = "vertex-ai"
+lang = "python"
+modules = ["google.cloud.aiplatform", "vertexai"]
+
+[[code]]
+id = "cloud-tasks"
+lang = "python"
+modules = ["google.cloud.tasks", "google.cloud.tasks_v2"]
+
+[[code]]
+id = "aws-sdk"
+lang = "python"
+modules = ["boto3", "botocore"]
+
+[[code]]
+id = "duckdb"
+lang = "python"
+modules = ["duckdb"]
+
+[[code]]
+id = "dlt"
+lang = "python"
+modules = ["dlt"]
+
+[[code]]
+id = "polars"
+lang = "python"
+modules = ["polars"]
+
+[[code]]
+id = "pandas"
+lang = "python"
+modules = ["pandas"]
+
+[[code]]
+id = "spark"
+lang = "python"
+modules = ["pyspark"]
+
+[[code]]
+id = "sqlalchemy"
+lang = "python"
+modules = ["sqlalchemy"]
+
+[[code]]
+id = "fastapi"
+lang = "python"
+modules = ["fastapi", "starlette"]
+
+[[code]]
+id = "pydantic"
+lang = "python"
+modules = ["pydantic", "pydantic_settings"]
+
+[[code]]
+id = "pytest"
+lang = "python"
+modules = ["pytest"]
+
+[[code]]
+id = "langgraph"
+lang = "python"
+modules = ["langgraph"]
+
+[[code]]
+id = "langchain"
+lang = "python"
+modules = ["langchain", "langchain_core", "langchain_community", "langchain_openai", "langchain_anthropic"]
+
+[[code]]
+id = "anthropic-sdk"
+lang = "python"
+modules = ["anthropic"]
+
+[[code]]
+id = "openai-sdk"
+lang = "python"
+modules = ["openai"]
+
+[[code]]
+id = "mcp"
+lang = "python"
+modules = ["mcp", "fastmcp"]
+
+[[code]]
+id = "kubernetes-client"
+lang = "python"
+modules = ["kubernetes"]
+
+[[code]]
+id = "kafka"
+lang = "python"
+modules = ["kafka", "confluent_kafka", "aiokafka"]
+
+[[code]]
+id = "scikit-learn"
+lang = "python"
+modules = ["sklearn"]
+
+[[code]]
+id = "pytorch"
+lang = "python"
+modules = ["torch"]
+
+# ---- Go -----------------------------------------------------------------------------
+[[code]]
+id = "bigquery"
+lang = "go"
+modules = ["cloud.google.com/go/bigquery"]
+
+[[code]]
+id = "pubsub"
+lang = "go"
+modules = ["cloud.google.com/go/pubsub"]
+
+[[code]]
+id = "bigtable"
+lang = "go"
+modules = ["cloud.google.com/go/bigtable"]
+
+[[code]]
+id = "cloud-storage"
+lang = "go"
+modules = ["cloud.google.com/go/storage"]
+
+[[code]]
+id = "firestore"
+lang = "go"
+modules = ["cloud.google.com/go/firestore", "firebase.google.com/go"]
+
+[[code]]
+id = "postgres"
+lang = "go"
+modules = ["github.com/jackc/pgx", "github.com/lib/pq", "database/sql"]
+
+[[code]]
+id = "kubernetes-client"
+lang = "go"
+modules = ["k8s.io/client-go", "k8s.io/api", "k8s.io/apimachinery", "sigs.k8s.io/controller-runtime"]
+
+[[code]]
+id = "grpc"
+lang = "go"
+modules = ["google.golang.org/grpc"]
+
+[[code]]
+id = "go-http-framework"
+lang = "go"
+modules = ["github.com/gin-gonic/gin", "github.com/labstack/echo", "github.com/go-chi/chi", "github.com/gorilla/mux"]
+
+[[code]]
+id = "kafka"
+lang = "go"
+modules = ["github.com/segmentio/kafka-go", "github.com/confluentinc/confluent-kafka-go"]
+
+# ---- TypeScript / JavaScript --------------------------------------------------------
+[[code]]
+id = "react"
+lang = "typescript"
+modules = ["react", "react-dom"]
+
+[[code]]
+id = "nextjs"
+lang = "typescript"
+modules = ["next"]
+
+[[code]]
+id = "firebase"
+lang = "typescript"
+modules = ["firebase", "firebase-admin", "firebase-functions"]
+
+[[code]]
+id = "mcp"
+lang = "typescript"
+modules = ["@modelcontextprotocol/sdk"]
+
+[[code]]
+id = "anthropic-sdk"
+lang = "typescript"
+modules = ["@anthropic-ai/sdk"]
+
+[[code]]
+id = "openai-sdk"
+lang = "typescript"
+modules = ["openai"]
+
+[[code]]
+id = "express"
+lang = "typescript"
+modules = ["express"]
+
+[[code]]
+id = "graphql"
+lang = "typescript"
+modules = ["graphql", "@apollo/client", "@apollo/server"]

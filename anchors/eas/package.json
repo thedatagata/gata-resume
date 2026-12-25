@@ -1,6 +1,7 @@
 {
   "name": "powr-eas-anchor",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "description": "Signs off-chain EAS attestations for sealed epochs and timestamps them on Base.",
   "dependencies": {

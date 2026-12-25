@@ -102,3 +102,11 @@ Not done yet:
 - None of the governance signals the design leaned on (CODEOWNERS, GitOps overlays, signed policy) existed, so shipping is measured from deployments and release runs instead.
 - Explicit fix references were rare, so most cascade links are heuristic and labelled as such.
 - A dormant repository never "matured" under a commit-based clock; windows have to be measured against when the repository was last observed.
+
+## License
+
+Copyright (C) 2026 thedatagata
+
+powr is free software, licensed under the GNU Affero General Public License, version 3 only (`AGPL-3.0-only`). See [LICENSE](LICENSE).
+
+You may run, study, change and share it, including at a company and for hiring. If you distribute it, or run a modified version as a service that other people use over a network, you must make the source of your version available to them under the same license.

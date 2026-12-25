@@ -95,6 +95,8 @@ Not done yet:
 - Only Claude Code logs are parsed. Clone detection is exact clones only.
 - The red-team suite proves that injected and clean histories produce identical outputs; it does not query a live screening model.
 
+[ROADMAP.md](ROADMAP.md) has the full status by phase, the order for finishing these, and the direction after v1.
+
 ## What changed when the design met a real workflow
 
 - Joining sessions to pull requests by branch name failed outright; path and command evidence was needed.

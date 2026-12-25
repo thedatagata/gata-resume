@@ -29,7 +29,9 @@ In rough order of value:
 5. Run the red-team suite against a live screening model, using fixture data only.
 6. Produce one zkTLS proof and add verification for it.
 7. Add the pull-request maturity metric.
-8. Turn the pre-push private-term scan into a command and a git hook, so the check that guards this public repository does not depend on anyone remembering it. Match short private terms on word boundaries; today they also match inside ordinary words.
+8. Bind the credential key to a registered device key, and verify it against the account's published keys.
+9. Add working style signals from the session logs.
+10. Turn the pre-push private-term scan into a command and a git hook, so the check that guards this public repository does not depend on anyone remembering it. Match short private terms on word boundaries; today they also match inside ordinary words.
 
 ## Deferred from v1
 
@@ -41,22 +43,32 @@ In rough order of value:
 
 ## Direction: a two-sided system
 
-Everything in this section is under discussion. Nothing here is decided.
+The premise: applying for a job now costs nothing, so volume has replaced intent. Receivers answer with automated filtering, applicants answer by gaming the filters, and each side blames the other. v1 addresses one half of that, by giving the applicant something that cannot be inflated.
 
-The premise: applying for a job now costs nothing, so volume has replaced intent. Receivers answer with automated filtering, applicants answer by gaming the filters, and each side blames the other. v1 addresses one half of that, by giving the applicant something that cannot be inflated. The rest of the system has three parts.
+**Who it is for.** People who do the work and do not have the network. Roles that are filled through relationships (senior leadership, and most work that is not code) are out of scope: those candidates do not depend on a resume.
+
+### Decided (2026-12-25)
+
+- **No education and no job titles.** They are not collected. Past work is represented by the sealed evidence, not by a list of roles. Verifying them could be added later; it is not planned.
+- **Metrics describe a working style; they are not a score.** There is no right answer between a hands-on engineer and one who delegates heavily and invests in context and tooling. The credential reports where someone sits, and the employer chooses what it is looking for.
+- **Identity for the proof of concept is a forge account plus its known devices.** No identity verification service. A person may work from several machines; they all tie back to one account. Linking several accounts to one verified person is future work.
+- **Work that is not code is out of scope.**
 
 ### 1. A complete machine-readable resume
 
-Today the credential is the evidence section of a resume, not a whole one. It proves how durable someone's code was, which technologies they owned, whether it shipped, and what the AI assistance cost. For a screening agent to decide whether a person is worth a conversation, it also needs:
+Today the credential is the evidence section of a resume. It proves how durable someone's code was, which technologies they owned, whether it shipped, and what the AI assistance cost. What a screening agent still needs, given the decisions above:
 
-- **Career facts.** Roles, dates, employers, education, location, work authorization, availability. These are self-attested today. Each field should carry an assurance level: self-attested, document-backed, or signed by an issuer.
-- **Binding to a person.** The credential proves control of a signing key and a set of git identities. It does not prove who holds the key. It needs a link to an accountable person or account, such as a forge account proof or a countersignature from an employer or institution.
-- **Baselines.** A rework rate means nothing without a reference population. Publish distributions by language, repository size and team size so a value can be read as a percentile. Until then, figures are comparable only within one person's history.
+- **Logistics.** Location or time zone, work authorization, availability, and the kind of role wanted. Self-reported; these are not credentials.
+- **Working style signals.** Durability shows whether work held up, not how it was made: a hands-off engineer with good context and a hands-on one can both have low rework. Involvement is better read from the session logs: human turns per merged unit, the share of work delegated to subagents, corrections and interruptions, planning before editing, and time from first turn to merge. Investment in context is readable from git: changes to agent instructions, skills, hooks and tool configuration. Report these as a second axis beside durability. Like token telemetry, they rest on local logs and cover only the period the logs cover.
+- **Reference ranges.** A lever needs a scale. Publish what low, typical and high look like for each figure, by language, repository size and team size. Descriptive bands, not a ranking.
 - **A shared vocabulary.** Map technology fingerprints onto a public skills classification (ESCO, O*NET) so a job requirement and a piece of evidence use the same terms.
-- **Scope and seniority.** System size, blast radius, incident work, reviews given, design ownership. Some of this is measurable from deployments and reviews; some needs statements from other people.
-- **Work that is not code.** Leadership, mentoring, product judgment. This needs signed attestations from peers or managers, with the same selective disclosure as the rest.
+- **Scope.** System size, blast radius, incident work and reviews given, where they can be measured from deployments and reviews.
+- **Identity binding.** The account side exists: pull-request authorship comes from the forge, and the `did:web` document sits at an address only the account can publish to. The device side does not. Commit author names and email addresses are unsigned text that anyone can set, so they identify nothing. A device is identified by its SSH key, and the forge already publishes the keys registered to an account. To do: sign commits with the device key, have a registered device key countersign the credential key, and have the verifier check that key against the account's published keys.
 - **Independent assurance for private work.** Results from private repositories are produced on the applicant's own machine. The verifier can check that they were not altered and when they were sealed, not that they are true. That needs an employer countersignature or an analyzer run in a trusted environment.
-- **Resistance to gaming.** Once a metric gates interviews it will be optimized. Publish what each metric cannot distinguish, and keep the underlying evidence available alongside any score.
+- **Sealing as you go.** Evidence can only be produced while the person still has access to the repository. Work at a former employer cannot be added afterward, so the record starts when sealing starts.
+- **Resistance to gaming.** Once a figure gates interviews it will be optimized. Publish what each one cannot distinguish, and keep the underlying evidence available alongside it.
+
+Sections 2 and 3 are under discussion. Nothing in them is decided.
 
 ### 2. Application credits
 
@@ -70,7 +82,7 @@ The hard parts:
 
 - **Double spending.** Stopping one credit being used at two receivers needs a spent-list that all receivers can see: a shared registry, or attestations on a public chain. The existing attestation chain is a natural place to attach this.
 - **Privacy.** A public record of where someone applied is unacceptable, since a current employer could read it. The spent-list must show only an opaque number per spend. Two established approaches: anonymous single-use tokens from an issuer (Privacy Pass, RFC 9576 to 9578), and rate-limiting nullifiers, which allow a fixed number of anonymous actions per period.
-- **Fake identities.** Keys are free to create, so an allowance per key is worthless unless the key is tied to something scarce. A history sealed on time is hard to backdate, but fabricated histories can be run forward in time. This depends on binding to a person (above).
+- **Fake identities.** Keys are free to create, so an allowance per key is worthless unless the key is tied to something scarce. For the proof of concept the allowance hangs on a forge account with a history sealed on time. That is hard to backdate, but accounts are cheap and fabricated histories can be run forward in time, so a real deployment needs a stronger tie to one person.
 - **Fairness.** People with no measurable history, such as new graduates and career changers, need another route to an allowance, for example a flat base allowance per verified person.
 - **Law.** Charging applicants a fee is restricted in a number of jurisdictions, which is one more reason credits must never be sold. Automated screening is itself regulated (bias audits, high-risk classification), so the receiving side has to be designed for audit from the start.
 
@@ -83,14 +95,14 @@ A proposal to make it symmetric: the receiver commits too. A posting is signed a
 - **Assessment.** Deterministic rules over typed fields first. Model judgment only over typed data, never over free text, which is the same stance that keeps prompt injection out of the applicant side. Every decision returns structured reasons the applicant can read.
 - **Audit log.** Decisions sealed the same way epochs are, so a bias audit can be run on a record that was not edited afterward.
 
-### Suggested first step
+### Suggested first step on the receiving side
 
 Build the smallest loop that touches both sides: a signed job requirement spec, an intake command that verifies a bundle against it, and a credit spend checked against a local spent-list. Leave private credits and the shared registry until that loop works.
 
 ### Open questions
 
 - Who runs the spent-list, and who pays for it?
-- What ties a signing key to one person without asking for a government identity document?
+- Beyond a forge account and its devices, what ties several accounts to one person without asking for a government identity document?
 - What is the base allowance, and what does a month of sealed work add to it?
 - Which parts of a decision does the applicant get to see?
 - Does the receiver have to hold credentials at all, or can it keep only the proof that it verified one?

@@ -1,5 +1,15 @@
 # powr
 
+## Why this is worth working on
+
+- **The problem is structural.** Applying now costs nothing, so resumes as free text have stopped carrying information. Something has to replace them, and both sides are unhappy enough to try alternatives.
+- **The core idea holds without the machinery.** Work out what someone can do from what they did, work out what a company needs from the problem it describes, and match the two in a shared vocabulary. That stays sound even if the credits, sealing and blockchain pieces all change.
+- **It pays off for you even at long odds.** As a marketplace that changes hiring, the odds are long, and the reason is employer adoption, not the concept. But the building is itself the kind of evidence the project argues for, and what you learn along the way is useful whether or not it becomes a product.
+
+Where this is heading, and what gets built next, is in [ROADMAP.md](ROADMAP.md).
+
+## What exists today
+
 A résumé that can be checked. `powr` measures what a developer actually shipped, from their own git history and AI-agent logs, and seals the result into a chain of signed monthly credentials that a hiring team or an AI screening agent can verify without trusting the developer, and without seeing private code.
 
 It does not try to prove a human typed the code. Most code is written with AI now. It measures the things that still separate good engineering from fast typing:

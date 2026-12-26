@@ -1,6 +1,6 @@
 # powr
 
-Verifiable proof-of-work resume analyzer. Before starting work, read `ROADMAP.md` for status and direction and `README.md` for the method and commands.
+Verifiable proof-of-work resume analyzer, growing into a closed loop between hiring organizations and applicants. Before starting work, read `ROADMAP.md` for decisions and the build order, and `README.md` for the method and commands. The next piece of work is the first unfinished step in the roadmap's build order.
 
 ## Commands
 

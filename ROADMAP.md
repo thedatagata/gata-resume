@@ -1,124 +1,146 @@
 # Roadmap
 
-This file records where the project stands, what is left to finish, and where it is heading. It is the place to look before starting work, and the place to update when an item is finished or the direction changes.
+This file records what the project is for, what exists, what gets built next, and what has been set aside. Read it before starting work. Update it when a step is finished or a decision changes.
 
-The proof of concept (v1) was planned in six phases, and all six have been built. It has been run end to end on a private multi-repository workspace and on one public repository. What remains of v1 is a short list of unfinished items, listed below. Everything after that is new scope.
+## What this is
 
-## Where v1 stands
+Hiring teams write job descriptions as wishlists: every technology anyone could think of, often with more years of experience than the technology has existed. Applicants use AI to write resumes that mirror the wishlist. Screening systems then match strings from one against the other. Every resume looks too good to be true, and the people who can do the job are filtered out for spelling a tool differently.
 
-| Phase | Built | Still open |
-|---|---|---|
-| 0. Preserve evidence | Session-log archive with a timestamped manifest, `powr doctor` | Nothing |
-| 1. Ingestion and correlation | Pull-request and direct-push units, session parsing with de-duplication, evidence correlator (session turns to worktree to branch to pull request), dated price table | Only Claude Code logs are parsed |
-| 2. Durability | 14 and 21 day cohort rework, net new duplication, fix and revert cascades (explicit links and heuristic blame), amortized cost per stable unit | Pull-request maturity metric. Clone detection is exact clones only |
-| 3. Ownership | Import-bound technology fingerprints, structural versus leaf config changes, degree of authorship, 5% floor, active ownership quarters, shipping signals | Signals that depend on CODEOWNERS or signed policy are reported as absent, not measured |
-| 4a. Credential and Bitcoin anchor | Salted Merkle tree, SD-JWT credential per monthly epoch, hash chain between epochs, enrollment manifest, OpenTimestamps, offline verifier | Revocation list (Bitstring Status List) |
-| 4b. Ethereum anchor | Off-chain EAS attestation chain signed and verified on Base Sepolia | Schema registration and on-chain timestamp (needs a funded wallet), then Base mainnet. The credential does not yet name the attester address |
-| 4c. zkTLS | Attach a proof and check its hash | Generating and verifying a proof. Needs TLSNotary with an independent notary, or a Reclaim application |
-| 5. Delivery | JSON Resume, `llms.txt`, `did:web` document, read-only MCP server with four typed tools, input sanitizer, leak check on publish | The red-team test proves injected and clean histories give identical outputs; it has not been run against a live screening model |
-| 6. Presentation | README write-up, public profile site built locally | Site not deployed. Career basics for the resume not supplied |
+This project replaces that exchange with one closed loop:
 
-## Finishing v1
+- An organization describes the problem it needs solved, and the system turns that into a typed requirement.
+- An applicant holds sealed evidence of work they have done, and can apply only to openings their evidence matches.
 
-In rough order of value:
+**Who it is for.** People who do the work and do not have the network. Roles filled through relationships, and most work that is not code, are out of scope.
 
-1. Deploy the public profile site (GitHub Pages) so the `did:web` identity resolves.
-2. Fund the attestation wallet on Base Sepolia, register the schema, and timestamp the epoch chain on chain. Repeat on Base mainnet.
-3. Put the attester address in the credential so the two anchors refer to each other.
-4. Add the revocation list.
-5. Run the red-team suite against a live screening model, using fixture data only.
-6. Produce one zkTLS proof and add verification for it.
-7. Add the pull-request maturity metric.
-8. Bind the credential key to a registered device key, and verify it against the account's published keys. Commits in this repository are signed with a device key from this point on.
-9. Add working style signals from the session logs.
-10. Turn the pre-push private-term scan into a command and a git hook, so the check that guards this public repository does not depend on anyone remembering it. Match short private terms on word boundaries; today they also match inside ordinary words.
+**The bar.** Beat a keyword-matching applicant tracking system. The system covers the automated screen only. Whether a person is telling the truth about their work is settled in a normal interview, as it is today.
 
-## Deferred from v1
+## Where things stand
 
-- Inference receipts signed inside a trusted execution environment, so token telemetry does not rest on local log files.
-- Employer countersignature of an epoch.
-- Ingestion for other coding assistants.
-- gittuf and other signed-policy sources for ownership.
-- Publishing aggregates derived from private repositories.
+The evidence engine is built and tested. Nothing on the organization side exists yet.
 
-## Direction: a two-sided system
+| Area | State |
+|---|---|
+| Ingestion: pull-request and direct-push units, session-log parsing, attribution of session turns to units, dated price table | Built |
+| Durability: 14 and 21 day rework, net new duplication, fix and revert cascades, amortized cost | Built |
+| Ownership: import-bound technology fingerprints, structural versus small config changes, degree of authorship, active quarters, shipping signals | Built |
+| Sealing: salted Merkle tree, selectively disclosable credential per month, hash chain between months, Bitcoin timestamps, offline verifier | Built |
+| Delivery: read-only tool server with typed outputs, input sanitizer, leak check | Built |
+| Commit signing with a device key registered to the forge account | On for this repository |
+| Common language: technology families and kinds of problem | Not built |
+| Organization side: typed requirement, wishlist report, signing | Not built |
+| Credits, intake, review | Not built |
+| Demo data: mock organization and applicants | Not built (a small test fixture exists) |
 
-The premise: applying for a job now costs nothing, so volume has replaced intent. Receivers answer with automated filtering, applicants answer by gaming the filters, and each side blames the other. v1 addresses one half of that, by giving the applicant something that cannot be inflated.
+Known limits of what is built: only Claude Code logs are parsed; clone detection finds exact clones only; signals that depend on CODEOWNERS or signed policy are reported as absent; evidence exists only for work that lands in a repository, and only while the person still has access to it.
 
-**Who it is for.** People who do the work and do not have the network. Roles that are filled through relationships (senior leadership, and most work that is not code) are out of scope: those candidates do not depend on a resume.
+## The demo, step by step
 
-### Decided (2026-12-25)
+The proof of concept is this loop, run end to end on demo data. It is not a tool for applying anywhere real.
 
-- **No education and no job titles.** They are not collected. Past work is represented by the sealed evidence, not by a list of roles. Verifying them could be added later; it is not planned.
-- **Metrics describe a working style; they are not a score.** There is no right answer between a hands-on engineer and one who delegates heavily and invests in context and tooling. The credential reports where someone sits, and the employer chooses what it is looking for.
-- **Identity for the proof of concept is a forge account plus its known devices.** No identity verification service. A person may work from several machines; they all tie back to one account. Linking several accounts to one verified person is future work.
+**Organization side**
+
+1. An organization takes part. Its repositories are analyzed and its people's work is sealed.
+2. A hiring team pastes a job posting, or describes the problem in its own words.
+3. The system reads the posting and reports back: the listed technologies grouped into families, any impossible asks (more years than a technology has existed), and the kinds of problem the list appears to describe. It shows what the resulting requirement will and will not look for.
+4. The team sets its levers, confirms, and signs the typed requirement. It is timestamped, so the criteria cannot change after seeing who applied.
+
+**Applicant side**
+
+5. Sealed evidence of a kind of work mints credits of that kind.
+6. The applicant sees which openings those credits can be spent on. For the others, the applicant sees which kind of evidence is missing.
+7. The applicant spends a credit: a signed statement naming the opening, with only the disclosures the opening asks for.
+
+**Back at the organization**
+
+8. Intake verifies the evidence, the account and device behind it, and that the credit has not been spent before. This is the gate.
+9. Review sorts and explains the applications by the levers the team set. A person chooses whom to interview.
+
+The same applicants are also run through a plain keyword matcher against the original posting, so the difference is visible.
+
+## Decisions
+
+### Scope
+
+- **One closed loop with both sides.** The credential is not meant to be useful on its own. It matters only inside the system.
+- **The automated screen only.** Deeper checking belongs to the interview.
+- **No education and no job titles.** The same title means different jobs at different companies. What someone built, owned and shipped describes the role they fit.
 - **Work that is not code is out of scope.**
-- **The bar is a keyword-matching applicant tracking system.** The aim is better signal than a resume alone gives today. It does not have to account for everything about a person.
-- **Fit comes from evidence, not titles.** The same title means different jobs at different companies. What someone built, owned and shipped describes the role they fit.
-- **Location is a signed claim.** Self-reported, but signed along with the rest and disclosed per application.
-- **The receiving side starts from the problem.** A hiring team describes what it needs solved. The system translates that into a requirement that is matched against evidence of people working on that kind of problem, so that "we need dashboards" does not turn into "hire a data scientist".
-- **Applications are paid for with credits**, not money. The mechanism is still open (section 2).
+- **AI session logs are optional.** Durability and ownership come from git alone. Cost and working style appear when logs exist.
 
-### 1. A complete machine-readable resume
+### Trust
 
-Today the credential is the evidence section of a resume. It proves how durable someone's code was, which technologies they owned, whether it shipped, and what the AI assistance cost. What a screening agent still needs, given the decisions above:
+- **Organizations take part on both ends.** A company that hires through the system also lets it verify the work done in its own repositories. That is the incentive the design bets on: better applicants in exchange for vouching for your own people's records.
+- **For the proof of concept, one organization is assumed to take part.** That run happens on the machine that holds the private repositories, and nothing from it is published.
+- **Results from private repositories do not leave that machine** unless the organization that owns them takes part. Public demo data is synthetic.
+- **Identity is a forge account plus its known devices.** No identity verification service. A device is identified by its SSH key, which the forge publishes for the account. Commit author names and addresses are unsigned text and identify nothing. Linking several accounts to one person, and recovering a lost key through the forge account, come later.
 
-- **Logistics as signed claims.** Location, time zone, work authorization and availability. Typed values (country and region codes, a time zone name, fixed choices), never free text, so they cannot carry instructions to a screening model. To decide: seal them with each epoch, or sign them at application time. Location describes the present, so application time fits better.
-- **Working style signals.** Durability shows whether work held up, not how it was made: a hands-off engineer with good context and a hands-on one can both have low rework. Involvement is better read from the session logs: human turns per merged unit, the share of work delegated to subagents, corrections and interruptions, planning before editing, and time from first turn to merge. Investment in context is readable from git: changes to agent instructions, skills, hooks and tool configuration. Report these as a second axis beside durability. Like token telemetry, they rest on local logs and cover only the period the logs cover.
-- **Reference ranges.** A lever needs a scale. Publish what low, typical and high look like for each figure, by language, repository size and team size. Descriptive bands, not a ranking.
-- **A common language.** Evidence is read from what the code imports and calls, not from words someone typed, so spelling variants of a technology name cannot cause a miss. Two layers are still needed on top. Families: closely related technologies (React and Preact, for example) are grouped, so a requirement for one accepts evidence of another at a stated distance. Problem types: each technology is tagged with the kinds of problem it is used to solve, so evidence can be matched to a problem and not only to a tool. Both belong in the fingerprint rules, mapped where possible onto a public skills classification (ESCO, O*NET).
-- **Only what lands in a repository.** Work done inside hosted tools that keep nothing in git leaves no evidence. The record covers the parts of a job that are code and configuration.
-- **Scope.** System size, blast radius, incident work and reviews given, where they can be measured from deployments and reviews.
-- **Identity binding.** The account side exists: pull-request authorship comes from the forge, and the `did:web` document sits at an address only the account can publish to. The device side does not. Commit author names and email addresses are unsigned text that anyone can set, so they identify nothing. A device is identified by its SSH key, and the forge already publishes the keys registered to an account. To do: sign commits with the device key, have a registered device key countersign the credential key, and have the verifier check that key against the account's published keys.
-- **Independent assurance for private work.** Results from private repositories are produced on the applicant's own machine. The verifier can check that they were not altered and when they were sealed, not that they are true. That needs an employer countersignature or an analyzer run in a trusted environment.
-- **Sealing as you go.** Evidence can only be produced while the person still has access to the repository. Work at a former employer cannot be added afterward, so the record starts when sealing starts.
-- **Resistance to gaming.** Once a figure gates interviews it will be optimized. Publish what each one cannot distinguish, and keep the underlying evidence available alongside it.
+### Evidence and levers
 
-The principles behind sections 2 and 3 are decided (see above). The mechanisms described in them are proposals.
+- **Figures describe a working style. They are not a score.** There is no right answer between a hands-on engineer and one who delegates heavily and invests in context and tooling. The record shows where someone sits, and the organization chooses what it is looking for.
+- **Solo work counts.** Building something alone to earn credits for a kind of role is legitimate, and is the route in for someone changing fields. Collaboration is reported as metadata. An organization that wants evidence of working with AI inside a team, which is where careless generation shows, can require it.
+- **Reference ranges come from public open-source repositories.** A lever needs a scale: what low, typical and high look like for each figure. Anyone can reproduce them.
+- **Location is a signed claim**, typed and never free text, disclosed per application.
 
-### 2. Application credits
+### Organization side
 
-A credit that is spent to submit an application, so that applying has a cost again without charging money.
+- **Start from the problem.** The system translates what a hiring team says it wants into a requirement matched against evidence of people working on that kind of problem, so that "we need dashboards" does not become "hire a data scientist".
+- **The first kinds of work covered are derived from code**, not from a list of job titles: whatever the first participating workspace contains.
+- **Levers are set by the organization** when it signs the requirement. Each is marked required or preferred. A required lever can exclude an application; a preferred one only changes the order. Both are known before anyone applies.
 
-- **Not a currency.** Bound to the holder's key and not transferable, never sold, and expiring. A transferable credit becomes a market in application slots.
-- **Where credits come from.** Each epoch sealed on time grants a fixed allowance. Epochs sealed late grant none; the sealing clock already flags them.
-- **Spending.** The applicant signs a spend that names the job posting. The receiver checks the credential chain and checks that the credit has not been spent before.
+### Credits
 
-The hard parts:
+- **Applications are paid for with credits, not money.** A credit is bound to its holder, cannot be transferred or bought, and expires.
+- **Credits are earned by kind of work.** Sealed evidence of a kind of work mints credits of that kind, and they can be spent only on openings that ask for it.
+- **A credit does two jobs.** It verifies the applicant's account, and it proves that their evidence maps to the opening. Spending one is the proof of a match.
+- **The gate is the only automatic rejection** apart from required levers: without matching verified evidence there is nothing to spend.
 
-- **Double spending.** Stopping one credit being used at two receivers needs a spent-list that all receivers can see: a shared registry, or attestations on a public chain. The existing attestation chain is a natural place to attach this.
-- **Privacy.** A public record of where someone applied is unacceptable, since a current employer could read it. The spent-list must show only an opaque number per spend. Two established approaches: anonymous single-use tokens from an issuer (Privacy Pass, RFC 9576 to 9578), and rate-limiting nullifiers, which allow a fixed number of anonymous actions per period.
-- **Fake identities.** Keys are free to create, so an allowance per key is worthless unless the key is tied to something scarce. For the proof of concept the allowance hangs on a forge account with a history sealed on time. That is hard to backdate, but accounts are cheap and fabricated histories can be run forward in time, so a real deployment needs a stronger tie to one person.
-- **Fairness.** People with no measurable history, such as new graduates and career changers, need another route to an allowance, for example a flat base allowance per verified person.
-- **Law.** Charging applicants a fee is restricted in a number of jurisdictions, which is one more reason credits must never be sold. Automated screening is itself regulated (bias audits, high-risk classification), so the receiving side has to be designed for audit from the start.
+## Build order
 
-A proposal to make it symmetric: the receiver commits too. A posting is signed and timestamped with a response deadline. If no decision arrives by the deadline the credit returns to the applicant, and each receiver's response rate becomes a public, verifiable figure.
+Each step names the existing code it builds on. The next piece of work is the first unfinished step.
 
-### 3. The receiving side
+0. **Private-term scan as a command and git hook.** Small. It guards this public repository, and should not depend on anyone remembering to run it. Reuses `leak_terms` and `leak_check` in `src/powr/deliver/publish.py`. Match short terms on word boundaries; today they also match inside ordinary words.
+1. **Common language.** Give each technology a family and the kinds of problem it is used to solve, in `rules/default.toml` and for the config technologies recognised in `src/powr/ownership/fingerprint.py`. Closely related technologies (React and Preact, for example) share a family, so a requirement for one accepts evidence of another at a stated distance. Add a coverage report that lists technologies found in a workspace with no tags. Add a table of technology first-release dates, with sources, for the impossible-ask check.
+2. **Evidence by kind of work in the sealed record.** Per-unit technology tags exist in the `unit_tech` table (`src/powr/ownership/doa.py`) but are not in the sealed unit records (`build_unit_records` in `src/powr/durability/metrics.py`). Add them from the next sealed month on. Sealed months are never rewritten, so earlier months mint credits from the technology summary each credential already carries.
+3. **Lever data.** Collaboration context: number of other contributors, share of units reviewed or merged by someone else, organization-owned or personal. This starts from the unit and commit tables built in `src/powr/ingest/git_index.py`, with review and merge data from the forge. Working-style signals where logs exist, from `src/powr/ingest/sessions.py`: human turns per unit, share of work delegated, corrections, time from first turn to merge. Investment in context from git: changes to agent instructions, skills and tool configuration.
+4. **Mock organization and applicants.** Grow the generator in `tests/fixtures/make_fixture_repo.py` into a demo builder: one team repository, some personal repositories, several applicants with different profiles, and dates chosen for the demo. The content is invented and covers data pipelines, data models, infrastructure, API services, web frontend and agent tooling. Sealed with the simulated clock that `seal(..., now=, stamp=False)` in `src/powr/seal/epoch.py` already supports, and marked as demo data.
+5. **Organization side.** The typed requirement: kinds of problem, families with accepted distance, kind of change (new or maintaining, structural or small), ownership level, levers, logistics. A command that drafts one from a posting or a description, the wishlist report, and signing. Deterministic first. Drafting with a model is an optional later step, and posting text is treated as untrusted input throughout.
+6. **Credits.** Minting by kind of work, the signed spend, a countersignature from a device key checked against the account's published keys, and a local list of spent credits. Signing reuses `src/powr/seal/keys.py` and `src/powr/seal/sdjwt.py`.
+7. **Intake and review.** Reuses `verify_bundle` in `src/powr/verify/verifier.py` and `present` in `src/powr/seal/epoch.py`. Adds the gate, the review by levers with typed reasons, and the keyword-matcher baseline.
+8. **Live run on a real private profile**, on the machine that holds it. Nothing is published.
+9. **Reference ranges** from a fixed set of public repositories.
+10. **Demo interface.** How the loop is shown is decided after it works.
 
-Companies have no common language for the talent they need, so they fall back on titles and credentials. The receiving side exists to replace that step.
+## Parked
 
-- **Start from the problem.** The hiring team says what needs solving, in its own words. No title, degree or years of experience.
-- **Translate into a typed requirement.** Problem types, technology families, the kind of work (building new or maintaining, structural changes or small ones), the level of ownership, and logistics. A model may draft the translation from the team's description.
-- **The team confirms it.** Before anything opens, the system shows the team what the requirement will and will not look for: which kinds of evidence satisfy it, and which common assumptions it leaves out. This is where a request for dashboards is shown to describe modelling and reporting work, not research. The team signs the typed requirement, and it is timestamped, so the criteria cannot change after seeing who applied.
-- **Intake.** Accepts a presentation bundle and a credit spend, runs the verifier, and rejects anything that does not verify.
-- **Matching.** Deterministic rules over typed fields: is there evidence of this kind of problem, in this family of technology, at this level of ownership, and did it hold up. Model judgment only over typed data, never over free text, which is the same stance that keeps prompt injection out of the applicant side. Every result returns structured reasons the applicant can read.
-- **Audit log.** Decisions sealed the same way epochs are, so a bias audit can be run on a record that was not edited afterward.
+Set aside because it is not on the path to the demo. Each can be picked up later.
 
-### Suggested order of work
+- **Public profile site and `did:web` hosting.** The credential is no longer meant to stand alone. The site builder and its leak check remain.
+- **Ethereum timestamp on chain, and mainnet.** The off-chain attestation chain is signed and verifies; putting it on chain needs a funded wallet and adds nothing to the demo.
+- **Revocation list.** Needed before real use, not for a demo.
+- **zkTLS proof** of what the forge reports. Attaching a proof works; generating and verifying one does not.
+- **Pull-request maturity metric.**
+- **Key rotation and recovery.** Later, through the forge account.
+- **A GitHub App that an organization installs**, which is how a real organization would take part: it lets the analyzer run on the organization's repositories and lets the organization post openings.
+- **A shared list of spent credits, and its privacy.** A real deployment needs every receiver to see spent credits without revealing where anyone applied. Two established approaches: single-use anonymous tokens from an issuer (Privacy Pass, RFC 9576 to 9578), and rate-limiting nullifiers.
+- **A response deadline for organizations**, with the credit returned if no decision arrives. A proposal to make the commitment run both ways.
+- **Logs from other coding assistants.**
+- **Inference receipts signed in a trusted environment**, so cost figures do not rest on local log files.
+- **Red-team run against a live screening model.** The tests prove that a history with planted instructions produces the same outputs as a clean one. This becomes relevant again when a model drafts requirements.
+- **Automatic monthly sealing.** Sealing is run by hand for now (see below).
 
-1. Add families and problem types to the fingerprint rules.
-2. Define the typed requirement, and a command that drafts one from a plain description for a person to confirm and sign.
-3. An intake command that verifies a bundle against a signed requirement and returns structured reasons.
-4. A credit spend checked against a local spent-list. Leave private credits and the shared registry until this loop works.
-5. Signed logistics claims.
+## Open questions
 
-### Open questions
-
-- Who runs the spent-list, and who pays for it?
-- Beyond a forge account and its devices, what ties several accounts to one person without asking for a government identity document?
-- What is the base allowance, and what does a month of sealed work add to it?
-- Which parts of a decision does the applicant get to see?
-- Does the receiver have to hold credentials at all, or can it keep only the proof that it verified one?
+- How many credits does a piece of evidence mint, and when do they expire?
+- What is the least evidence that counts as a kind of work?
+- Which levers exist? Candidates: collaboration, working style, durability, ownership level, kind of change, recency, shipping, logistics.
+- What stops a participating organization from inflating its own people's records?
+- What does a person keep when they leave a participating organization?
+- What does an applicant see of a review?
+- Who maintains the families and kinds of problem, and how are disputes settled?
 - Should a signed requirement carry a compensation range, so a mismatch between what is asked and what is offered is visible before anyone applies?
-- Who maintains the families and problem types, and how are disputes about them settled?
+- Charging applicants is restricted in a number of places, and automated screening is regulated. What does a real deployment need beyond never selling credits and keeping a record that can be audited?
+
+## Sealing reminder
+
+A month closes 22 days after it ends, so that every 21-day window in it is complete. It is flagged as sealed late if it is sealed more than 14 days after closing. `powr seal` seals every closed month that is not yet sealed. Evidence can only be produced while access to the repository remains, so a record that is not sealed before access ends is lost.

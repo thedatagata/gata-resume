@@ -37,6 +37,20 @@ _IMPORT_NODES = {"import_statement", "import_from_statement", "future_import_sta
 _IDENT_NODES = {"identifier", "type_identifier", "package_identifier"}
 _JINJA_REF = re.compile(r"\{\{\s*(ref|source|config)\s*\(|\{%-?\s*macro\b")
 _DBT_DIRS = ("models/", "macros/", "seeds/", "snapshots/", "tests/", "analyses/")
+CONFIG_TECHS: frozenset[str] = frozenset({
+    "terraform",
+    "gcp-infrastructure",
+    "aws-infrastructure",
+    "docker",
+    "dbt",
+    "github-actions",
+    "cloud-build",
+    "dagster",
+    "helm",
+    "argo-cd",
+    "flux",
+    "kubernetes",
+})
 
 
 @dataclass(frozen=True)
@@ -126,6 +140,19 @@ def _imports(root, src: bytes, grammar: str) -> dict[str, str]:
         else:
             stack.extend(n.children)
     return bound
+
+
+def imported_modules(path: str, src: bytes) -> tuple[str, set[str]] | None:
+    """Return ``(rule_lang, imported_modules)`` for a supported source file, else ``None``."""
+    grammar = GRAMMAR.get(_ext(path))
+    if grammar is None:
+        return None
+    try:
+        root = _parser(grammar).parse(src).root_node
+    except Exception:
+        return None
+    bound = _imports(root, src, grammar)
+    return RULE_LANG[grammar], set(bound.values())
 
 
 def code_usage(path: str, src: bytes) -> tuple[set[str], dict[str, set[int]]]:

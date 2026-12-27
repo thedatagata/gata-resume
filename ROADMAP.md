@@ -4,223 +4,194 @@ This file records what the project is for, what exists, what gets built next, an
 
 ## What this is
 
-Hiring teams write job descriptions as wishlists: every technology anyone could think of, often with more years of experience than the technology has existed. Applicants use AI to write resumes that mirror the wishlist. Screening systems then match strings from one against the other. Every resume looks too good to be true, and the people who can do the job are filtered out for spelling a tool differently.
+Resumes are one-page compressions designed for a ten-second human skim. Job descriptions are wishlists assembled by teams that often do not know what capability they actually need. Applicants use AI to mirror the wishlist, screening systems match strings from one against the other, and honest builders lose to keyword stuffers.
 
-This project replaces that exchange with one closed loop:
+This project replaces both sides of that exchange with **AI-native, typed objects** built to match each other in one shared, open-source ontology:
 
-- An organization describes the problem it needs solved, and the system turns that into a typed requirement.
-- An applicant holds sealed evidence of work they have done, and can apply only to openings their evidence matches.
+- **Proof-of-Work Object (candidate side).** Machine-verifiable engineering evidence derived from git history and optional AI-agent logs, without exposing private code.
+- **Ontological Problem Object (hiring side).** A structured problem specification, working-style levers, and compensation range derived from the problem a team needs solved—not a job title or tool wishlist.
 
-**Who it is for.** People who do the work and do not have the network. Roles filled through relationships, and most work that is not code, are out of scope.
+Specifically, the system is designed to resolve four signal failures that resumes and keyword ATS systems miss:
 
-**Who it starts with.** Independent and fractional engineers, and engineers who are building companies. They are often on both sides at once: looking for work and looking for people. An opening can be a scoped piece of work or a full-time role. Scoped work comes first, because it is easier to describe as a problem and comes up more often.
+1. **Superficial tenure vs. real ownership.** Separating someone who claims *"five years of Kubernetes or Terraform"* after touching it twice from someone who shipped sustained, structural changes across multiple quarters.
+2. **Vibe coders vs. AI-native solution architects.** Separating someone blindly accepting generated code from an architect who plans, builds agent harnesses and automated guardrails, steers agents like junior engineers, and ships durable multi-layer systems.
+3. **Solo prototyping vs. team delivery.** Making clear whether work happened in a solo repository or inside a multi-contributor codebase with reviews, shared CI, and release discipline.
+4. **Misdiagnosed hiring demand.** Catching when a team asks for a *"Data Scientist"* when the problem they describe actually requires an *"Analytics Engineer"* to model data and build the platform first.
 
-**The bar.** Beat a keyword-matching applicant tracking system. The system covers the automated screen only. Whether a person is telling the truth about their work is settled in a normal interview, as it is today.
+**Who it is for.** Technically savvy early adopters who do the work and are ready to exit traditional resume/ATS hiring—starting with founding engineers, fractional engineers, and technical builders who are often on both sides of hiring at once. Open-source and contributor-driven: engineers should be able to run it on real repos or real job postings in minutes, share the output, and open pull requests to expand the shared ontology. Work that is not software/data/infrastructure engineering is out of scope for now.
+
+**The bar.** Beat a keyword-matching applicant tracking system with higher-signal, transparent, non-scored evidence. The system covers the automated screen and interview preparation only; final hiring decisions stay human.
 
 ## Where things stand
 
-The evidence engine is built and tested. Confirmation by an organization, and everything on the organization side, does not exist yet.
+The core local evidence and sealing engine is built and tested. The shared ontology, AI-orchestration working-style signals, problem-first hiring side, zero-leak organization confirmation, and reciprocal participation loop are not built yet.
 
 | Area | State |
 |---|---|
 | Ingestion: pull-request and direct-push units, session-log parsing, attribution of session turns to units, dated price table | Built |
-| Durability: 14 and 21 day rework, net new duplication, fix and revert cascades, amortized cost | Built |
-| Ownership: import-bound technology fingerprints, structural versus small config changes, degree of authorship, active quarters, shipping signals | Built |
-| Sealing: salted Merkle tree, selectively disclosable credential per month, hash chain between months, Bitcoin timestamps, offline verifier | Built |
-| Delivery: read-only tool server with typed outputs, input sanitizer, leak check | Built |
+| Durability: 14 and 21 day rework, net new duplication (`jscpd`), fix and revert cascades, amortized AI cost | Built |
+| Ownership: import-bound technology fingerprints, structural vs. leaf config changes, degree of authorship, active quarters, shipping signals | Built |
+| Sealing: salted Merkle tree, selectively disclosable SD-JWT per month, hash chain, Bitcoin OpenTimestamps, offline verifier | Built |
+| Delivery: read-only MCP tool server with typed outputs, input sanitizer, static site builder with leak check | Built |
 | Commit signing with a device key registered to the forge account | On for this repository |
-| Confirmation: recompute check, confirmation signed by an organization, GitHub App | Not built |
-| Common language: technology families and kinds of problem | Not built |
-| Organization side: typed requirement, wishlist report, signing | Not built |
-| Credits, application slots, intake, review, answers | Not built |
-| Explain your work: questions drawn from the applicant's own history | Not built |
-| Blind matching | Not built |
-| Demo data: mock organization and applicants | Not built (a small test fixture exists) |
+| Private-term repository guard (CLI + git hook) | Built |
+| Shared ontology: technology families, distances, first-release dates, diagnostic problem classes | Built |
+| AI-orchestration, harness/guardrail, system-breadth, and collaboration signals (`powr inspect`) | Built |
+| Problem-first JD translator, wishlist BS detector, and typed Problem Spec Object | Not built |
+| AI-native matcher, keyword-ATS baseline comparison, and Explain-Your-Work interview brief | Not built |
+| Zero-leak confirmation: deterministic recompute check, org signature, org-hosted GitHub Action / container | Not built |
+| Reciprocal participation ledger and blind pairwise RL calibration | Not built |
+| Multi-persona synthetic fixture suite for tests and public demo | Not built (a small test fixture exists) |
 
-Known limits of what is built: only Claude Code logs are parsed; clone detection finds exact clones only; signals that depend on CODEOWNERS or signed policy are reported as absent; evidence exists only for work that lands in a repository, and only while the person still has access to it; the set of repositories a record covers is fixed when the record starts; and no command yet re-runs the analyzer against someone else's record and compares the two.
+Known limits of what is built: only Claude Code logs are parsed; clone detection currently runs `--kind exact` only (missing Type-2/Type-3 AI clones); import-bound AST ownership misses SDKs wrapped behind internal helper modules; `rules/default.toml` currently covers ~35 technologies; signals that depend on `CODEOWNERS` or signed policy are reported as absent; evidence exists only for work that lands in a repository while access remains; the enrolled repository set is fixed at genesis; and no command yet recomputes and compares someone else's presented record.
 
 ## How it spreads
 
-Hiring happens too rarely to spread a tool. Finishing a piece of work happens often, so the request to confirm it is what carries the system from one organization to the next.
+A two-sided hiring loop fails if it has zero value before both sides arrive—and an open-source movement fails if it requires a centralized cloud backend to try. Everything in v0.2 runs **100% locally on the user's machine or in their browser ($0 infrastructure)**, using Git and GitHub Pages as the decentralized transport layer:
 
-1. An engineer finishes work and asks the client or team to confirm it.
-2. The organization installs a GitHub App on the repositories it chooses. The system finds that engineer's contributions there and recomputes the figures.
-3. Someone at the organization signs. The engineer keeps the confirmation, including after leaving.
-4. The organization is now set up. It can describe a problem and post an opening.
-5. Answering the people who apply earns its own people the right to apply elsewhere.
+1. **Instant GitHub hook — $0 Client-Side Web App & Problem-First JD Translator.** A zero-backend static web app on GitHub Pages (compiled directly from `rules/*.toml`) plus the local `powr` CLI let any engineer or hiring manager paste a real job posting (or plain-English problem) and immediately get impossible-ask flags, diagnostic capability corrections (e.g., *Data Scientist* vs. *Analytics Engineer*), working-style lever sliders, and a side-by-side **Keyword ATS vs. `powr` Kill-Shot** comparison. Engineers can also run `powr inspect --repo .` in seconds and drop their local `dossier.json` into the browser for private, zero-upload matching—and open 5-minute PRs to add their stack to the shared ontology.
+2. **Day-1 standalone supply wedge — Contractor & Fractional Offboarding.** Hiring happens rarely, and full-time managers hesitate to help current employees leave. Finishing a scoped or fractional engagement happens constantly, and clients expect contractors to move on. At handoff, the engineer asks the client to run a pinned **GitHub Action / container inside the client's own repository**—private code and diffs never leave the client's boundary, and GitHub runs the compute for $0. Someone other than the engineer signs the factual recompute. The engineer keeps a portable, verifiable Proof-of-Work dossier (`powr-dossier/1`) they can show to any prospective client or hiring team immediately.
+3. **Network effects — Decentralized Directory & RL Calibration On-Ramp.** Organizations can publish typed Problem Specs (`powr-problem-spec/1`) via their own repositories or PR-validated static JSON feeds (Homebrew-tap style, $0 hosting). Once both sides operate on the same two typed objects, organizations earn standing by confirming work and returning timely accept/reject decisions with typed reasons, while candidates without employer confirmations (such as new grads or solo portfolio builders) build standing via **blind pairwise RL calibration**.
 
-The second way in is the posting checker, for someone who joins on evidence alone. They paste a posting found anywhere and see its impossible asks, the problem it appears to describe, and which of their evidence matches. A posting checked this way is never listed as an opening unless the organization behind it claims it.
+## The two AI-native objects
 
-## The demo, step by step
+### Proof-of-Work Object (candidate side)
 
-The proof of concept is this loop, run end to end on demo data. It is not a tool for applying anywhere real.
+Built on the existing `powr` durability, ownership, and sealing engine, extended with signals that capture *how* an engineer actually builds in the AI era—always reported as typed axes and raw numerators/denominators, never a single composite score:
 
-**Organization side**
+- **Sustained structural ownership.** Commit share, Degree of Authorship, active quarters, qualifying units, and structural vs. leaf config changes—so touching a tool twice never looks like owning it.
+- **Durability under iteration.** 14- and 21-day rework (self vs. third party, planned refactors separated), net new clones, and fix/revert cascades.
+- **Harness & context engineering.** Sustained authorship and maintenance of agent instructions (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`, ignore rules), custom reusable skills/prompts, MCP/tool configurations, and automated AI review policies (e.g., `.coderabbit.yaml`).
+- **Deterministic quality & safety guardrails.** Secret scanners (e.g., `.gitleaks.toml`), code and domain linters (e.g., `ruff`, `.sqlfluff`), contract-validation CI workflows, staging/production release pipelines, and tests maintained alongside feature work.
+- **Architectural planning & handoffs.** Tracked separately as a working-style signal (plans, audits, refactor specs, cutover docs) without inflating code-line durability metrics.
+- **System-layer breadth vs. specialist depth.** Distinct architectural layers touched structurally (infrastructure as code, orchestration, ingestion, transformation/modeling, semantic/BI, backend services, web frontend, CI/CD, agent harness).
+- **Solo vs. team context.** Number of human contributors, share of units reviewed or merged by someone else, shared CI/release workflows, and whether the record is organization-confirmed or solo-attested.
+- **Working-style levers (optional, when session logs exist).** Delegation volume, human steering/correction patterns, time from first turn to merge, and amortized token/cost profile—explicitly supporting both an *AI-pilled architect orchestrating agents for team-sized solo output* and a *token-efficient hands-on specialist*.
 
-1. An engineer asks an organization to confirm their work. The organization's repositories are analyzed, the figures are recomputed, and someone other than the engineer signs the result.
-2. The organization, now set up, pastes a job posting or describes the problem in its own words.
-3. The system reads the posting and reports back: the listed technologies grouped into families, any impossible asks (more years than a technology has existed), and the kinds of problem the list appears to describe. It shows what the resulting requirement will and will not look for.
-4. The team sets its levers, confirms, and signs the typed requirement. It is timestamped, so the criteria cannot change after seeing who applied.
+### Ontological Problem Object (hiring side)
 
-**Applicant side**
+A typed requirement built from the problem to be solved rather than a job title:
 
-5. Sealed evidence of a kind of work mints credits of that kind, and gives the applicant a few application slots to start with.
-6. The applicant sees which openings those credits can be spent on. For the others, the applicant sees which kind of evidence is missing.
-7. The applicant spends a credit and a slot: a signed statement naming the opening, with only the disclosures the opening asks for. The applicant can add short explanations of two or three decisions in their own recent work.
-
-**Back at the organization**
-
-8. Intake verifies the evidence, the account and device behind it, and that neither the credit nor the slot has been spent before. This is the gate.
-9. Review sorts and explains the applications by the levers the team set. The applicant's explanations go to the interviewer, with suggested follow-up questions. A person chooses whom to interview.
-10. Every applicant gets a decision and a reason by the deadline. Answering on time earns the organization's people application slots.
-
-**Between the two**
-
-11. Optionally, someone who wants to apply to more places does a round of blind matching: whether a set of skills fits a problem, with nothing that says whose skills or whose problem. That earns slots too, and tunes the matching.
-
-The same applicants are also run through a plain keyword matcher against the original posting, so the difference is visible.
+- **Problem classes & diagnostics.** Maps symptoms and stated goals to actual engineering problem classes (catching role misdiagnoses like *dashboards on raw data → Analytics Engineering / data platform*).
+- **Technology families & distance.** Uses the shared ontology so related tools (e.g., React/Preact, Dagster/Airflow, DuckDB/Snowflake SQL) match at explicit distances instead of failing exact string checks.
+- **Change & ownership profile.** Greenfield vs. maintenance, structural vs. leaf changes, solo 0-to-1 vs. multi-contributor team codebase.
+- **Working-style levers.** Required vs. preferred settings across collaboration, harness/guardrail rigor, system breadth vs. depth, durability, and AI-orchestration style.
+- **Logistics & compensation.** Required typed compensation or rate/budget range, scope length/hours (for fractional/scoped work), and typed location/timezone constraints.
 
 ## Decisions
 
 ### Scope
 
-- **One closed loop with both sides.** The credential is not meant to be useful on its own. It matters only inside the system.
-- **Evidence is the invite.** Anyone with matching sealed evidence can join. Nobody needs an invitation or an organization, because either rule would rebuild the network advantage this project is meant to remove.
-- **The normal route for an applicant is short: seal, explain, apply.** Every extra step loses people, so anything beyond that is optional and only adds more places to apply.
-- **The automated screen only.** Deeper checking belongs to the interview.
-- **No education and no job titles.** The same title means different jobs at different companies. What someone built, owned and shipped describes the role they fit.
-- **Work that is not code is out of scope.**
-- **AI session logs are optional.** Durability and ownership come from git alone. Cost and working style appear when logs exist.
+- **Standalone value first, closed loop second.** Both the portable confirmed Proof-of-Work dossier and the Problem-First JD Translator must be useful on Day 1 without waiting for a marketplace to exist, while sharing the exact schemas needed for closed-loop matching.
+- **Open-source ontology as the community surface.** Technology families, first-release dates, and diagnostic problem rules live in clean, readable config files so engineers can add their own stacks via PR.
+- **Evidence is the invite.** Anyone with sealed evidence can participate; nobody needs an invitation or a network introduction.
+- **Automated screen and interview prep only.** Deeper judgment belongs in a human interview.
+- **No education, no job titles, no composite score.** Titles mean different jobs at different companies, and single 0–100 scores invite Goodhart's Law and unnecessary legal risk. Figures describe a working style and verifiable history.
+- **AI session logs are optional.** Git alone produces durability, ownership, harness/guardrail investment, system breadth, and collaboration context. Token spend and steering patterns appear when logs exist.
+- **No new blockchain ceremony.** The existing Ed25519 SD-JWT, Merkle proof, and optional OpenTimestamps sealing engine is treated as done enough. Do not add on-chain writes, SSH countersigned spend ceremonies, or crypto-economic tokens where a plain signed JSON artifact or lightweight ledger suffices.
 
-### Trust
+### Trust & confirmation
 
-- **Organizations take part on both ends.** A company that hires through the system also lets it verify the work done in its own repositories. That is the incentive the design bets on: better applicants in exchange for vouching for your own people's records.
-- **An organization confirms facts, not opinions.** A confirmation says that this account merged this work here, and that the figures recompute. It is not a reference and does not say whether the work was good.
-- **Nobody confirms themselves.** A confirmation names the role of the person who signed it. If the signer and the engineer are the same account, it is marked self-confirmed and counts as solo work.
-- **A confirmation belongs to the engineer.** It stays valid after they leave the organization.
-- **AI cost figures are always self-reported.** They come from the engineer's own logs, so an organization has nothing to check them against.
-- **One record per client.** An application can present several records. A confirmation request to one client never reveals another.
-- **For the proof of concept, one organization is assumed to take part.** That run happens on the machine that holds the private repositories, and nothing from it is published.
-- **Results from private repositories do not leave that machine** unless the organization that owns them takes part. Public demo data is synthetic.
-- **Identity is a forge account plus its known devices.** No identity verification service. A device is identified by its SSH key, which the forge publishes for the account. Commit author names and addresses are unsigned text and identify nothing. Linking several accounts to one person, and recovering a lost key through the forge account, come later.
-
-### Evidence and levers
-
-- **Figures describe a working style. They are not a score.** There is no right answer between a hands-on engineer and one who delegates heavily and invests in context and tooling. The record shows where someone sits, and the organization chooses what it is looking for.
-- **Solo work counts.** Building something alone to earn credits for a kind of role is legitimate, and is the route in for someone changing fields. Collaboration is reported as metadata. An organization that wants evidence of working with AI inside a team, which is where careless generation shows, can require it.
-- **Reference ranges come from public open-source repositories.** A lever needs a scale: what low, typical and high look like for each figure. Anyone can reproduce them.
-- **Location is a signed claim**, typed and never free text, disclosed per application.
+- **Private code never leaves the organization's boundary.** Organization confirmation runs inside the client/employer's own GitHub Actions or local container—never via a hosted third-party app pulling private diffs off-premise.
+- **Organizations confirm facts, not opinions.** A confirmation states that this account merged this work in this repository and that the git-derived figures recompute at a pinned `head_sha` and `observed_at` timestamp. It is not a reference.
+- **Nobody confirms themselves.** A confirmation records the signer's role; if signer and engineer are the same account, it is flagged `self_confirmed` and treated as solo work.
+- **Solo work and confirmed team work are distinct tiers.** Solo work counts—it is the natural route for builders changing fields or shipping personal projects—but it is clearly labeled so an AI-generated solo toy repository cannot pass as confirmed production team delivery.
+- **A confirmation belongs to the engineer.** It stays valid after an engagement or job ends.
+- **AI cost and session figures are always self-reported.** They come from local agent logs and are separated from git-verifiable facts during recomputation.
+- **One record per client/engagement.** An engineer can combine multiple records in a presentation without leaking one client to another.
+- **Private results stay in the local vault (`~/.powr`).** Nothing derived from private repositories is ever committed to this public repository.
 
 ### Explain your work
 
-Access to a repository shows that the work landed. It does not show whether the person was steering or approving whatever the AI produced. A few questions about their own history help an interviewer find out.
+Git history proves work landed; it does not prove whether a human architected and steered it or blindly clicked accept. Short, targeted questions prepare a human interviewer to test that directly.
 
-- **It is not a test.** Explanations are not graded, never disqualify anyone, and earn no slots. The AI that wrote the code could also pass a quiz about it. The check is the interview, where the person has to talk about the same decisions.
-- **The questions come from what the analyzer measured**: a change that was reverted, repaired by a later fix, or heavily reworked. For example: "This was reverted six days later. What went wrong?" Only recent work is used, because people forget.
-- **Answer once, use many times.** The same explanations can go with every application.
-- **The applicant is in control.** They choose which questions to answer and see exactly what is sent, which matters most for private client work.
-- **Explanations go to a person, never to the automated review.** They are free text from an applicant, so they are treated as untrusted input.
+- **Not a graded test.** Explanations are never scored, never disqualify anyone, and earn no credits. An AI could pass a written quiz; the real verification is the live conversation.
+- **Deterministic, neutral triggers.** Questions are drawn from fixed templates filled strictly with typed facts—not only Tier-1 explicit reverts and fixes (which are rare in real repositories), but also high 21-day rework units, major structural config/architecture changes, and core owned subsystems (e.g., *"This subsystem was substantially reworked within 14 days—what changed in requirements or design?"*). Heuristic Tier-2 SZZ links are never used to accuse candidates of bugs.
+- **Human-only isolation.** Applicant explanations are free text and therefore untrusted input; they go strictly to human interviewers and never into automated matching.
+- **Answer once, reuse selectively.** The applicant chooses which prompts to answer and inspects every line before sharing.
 
-### Organization side
+### Organization side & matching
 
-- **Start from the problem.** The system translates what a hiring team says it wants into a requirement matched against evidence of people working on that kind of problem, so that "we need dashboards" does not become "hire a data scientist".
-- **The first kinds of work covered are derived from code**, not from a list of job titles: whatever the first participating workspace contains.
-- **Levers are set by the organization** when it signs the requirement. Each is marked required or preferred. A required lever can exclude an application; a preferred one only changes the order. Both are known before anyone applies.
+- **Start from the problem.** Translate raw wishlist JDs or plain-English problems into typed Problem Spec Objects, flagging impossible asks and capability misdiagnoses upfront.
+- **Symmetrical transparency.** If candidates provide verifiable proof-of-work, organizations provide typed scope and a required compensation/budget range.
+- **Editable before finalizing, transparent at intake.** Organizations can refine levers as they learn what they need, while applicants always see the exact required vs. preferred criteria their record is matched against.
 
-### Credits and slots
+### Reciprocal incentives & RL calibration
 
-An application uses one credit and one slot. They are separate because they mean different things: a credit says the evidence matches, and a slot says the person has taken part.
-
-- **Applications are paid for with credits and participation, not money.** A credit is bound to its holder, cannot be transferred or bought, and expires.
-- **Credits are earned by kind of work.** Sealed evidence of a kind of work mints credits of that kind, and they can be spent only on openings that ask for it.
-- **A credit does two jobs.** It verifies the applicant's account, and it proves that their evidence maps to the opening. Spending one is the proof of a match.
-- **The gate is the only automatic rejection** apart from required levers: without matching verified evidence there is nothing to spend.
-- **Everyone who qualifies starts with a few slots.** More are earned by taking part, on either side. Like credits, slots cannot be sold or transferred. They are a counter, not a coin, and need no blockchain.
-- **An organization earns slots by answering.** Each applicant gets a decision and a reason by the deadline. Yes and no earn the same, so there is no reward for waving people through. In return the organization gets the review of each applicant's record.
-
-What each side does, and what it earns:
-
-| Side | Action | Who it helps | Slots |
-|---|---|---|---|
-| Hiring | Post an opening and answer the people who apply | Everyone looking for work | Most |
-| Hiring | Install the app and confirm someone's work | That engineer, and whoever hires them | Some |
-| Applying | Seal each month on time | Mostly the applicant | One a month at most |
-| Applying | Explain your work | The applicant and the interviewer | None; the application is stronger |
-| Applying, optional | Share a public record | Reference ranges and blind matching | Once |
-| Applying, optional | Blind matching | The matching | Some |
-
-- **The monthly slot is flat.** A month earns it if it holds real work and was sealed on time. Volume earns nothing extra, because paying for volume would pay people to generate commits. A late seal cannot show when the work happened, and is already flagged `sealedRetroactively`.
-- **Only the first confirmation between any two accounts earns slots**, so that friends gain nothing by confirming each other repeatedly.
-- **A public record is evidence anyone can check without permission.** That is what someone with a portfolio and no opening brings. Sharing it is opt-in.
-
-### Blind matching
-
-The question is always the same: do these skills, taken from contributions, fit this problem?
-
-- **It is optional.** Nobody has to do it to apply.
-- **It never touches a live application.** Answers only tune the matching. No organization sees them, and nobody rates another organization's applicants.
-- **Nothing identifies anyone.** Only typed skills and kinds of problem are shown: no names, no organizations, no free text, and no combination rare enough to point to a person.
-- **Nobody is shown an opening they applied to.** They would be rating their own competition. They are shown the same kind of work instead.
-- **Answers are checked** against planted pairs with known answers, and against what organizations later decide. Agreeing with the majority earns nothing extra, because that rewards guessing the crowd.
-- **A real decision earns more than a blind answer.** An AI can produce blind answers, and those teach the system little.
-- **The first thing tuned is the common language**: how far apart two technologies are, and which kinds of problem they solve. No model has to be trained to start.
+- **Participation, not pay-to-play.** Incentives reward real contributions to signal quality—never money.
+- **Organizations earn standing by closing the loop.** Confirming engineering work and returning timely accept/reject decisions with typed reasons (where accept and reject earn equally, so there is no incentive to wave people through) builds organization standing.
+- **Blind pairwise RL calibration as an on-ramp.** New grads, career switchers, and solo portfolio builders who lack employer confirmations can evaluate anonymized `(typed capability profile, typed problem spec)` pairs—with no names, orgs, or free text, and never for openings they applied to.
+- **Grounded quality checks.** Calibration answers are checked against planted gold pairs with known answers and against real organization outcomes—not majority consensus—and generate human-reviewed proposals to tune ontology distances and matching weights.
 
 ## Build order
 
-Each step names the existing code it builds on. The next piece of work is the first unfinished step.
+The next piece of work is the first unfinished item below. The immediate goal is a **4-sprint fast-ship decentralized launch (v0.2)** that locks the two canonical JSON schemas (`powr-dossier/1`, `powr-problem-spec/1`), proves the **Keyword ATS vs. `powr` Kill-Shot** on real job postings and diverse public repos, and ships a $0 client-side GitHub Pages app—before expanding into post-launch org confirmation and reciprocal RL layers.
 
-0. **Private-term scan as a command and git hook.** Small. It guards this public repository, and should not depend on anyone remembering to run it. Reuses `leak_terms` and `leak_check` in `src/powr/deliver/publish.py`. Match short terms on word boundaries; today they also match inside ordinary words.
-1. **Recompute check.** A command that takes a presented record and a repository, re-runs the analyzer for that one account, and compares the two field by field. It separates what git can show (merged work, lines, rework, clones, cascades) from what only the engineer's logs can (tokens, cost, session overlap). Builds on `verify_bundle` in `src/powr/verify/verifier.py`, the unit disclosures of `present` in `src/powr/seal/epoch.py`, and `build_unit_records` in `src/powr/durability/metrics.py`. The request has to carry the date the original was measured at, because the 14 and 21 day windows depend on it; `analyze(..., observed_at=)` already accepts one.
-2. **Confirmation.** The engineer's request, the organization's signature over the recomputed result, and a line in the verifier saying who confirmed, in what role, and whether it was self-confirmed. It is stored beside the seal and names its hash. Sealed months are never rewritten. Signing reuses `src/powr/seal/keys.py` and `src/powr/seal/sdjwt.py`.
-3. **GitHub App, first version.** Private, with no server, tried on a test organization. Once it is installed on chosen repositories, the tool uses the app's access to find an engineer's contributions and run steps 1 and 2. Reuses `fetch_prs` and `build_units` in `src/powr/ingest/git_index.py`. Ask for the least access that works, and say plainly that the app can read code.
-4. **Common language.** Give each technology a family and the kinds of problem it is used to solve, in `rules/default.toml` and for the config technologies recognised in `src/powr/ownership/fingerprint.py`. Closely related technologies (React and Preact, for example) share a family, so a requirement for one accepts evidence of another at a stated distance. Add a coverage report that lists technologies found in a workspace with no tags. Add a table of technology first-release dates, with sources, for the impossible-ask check.
-5. **Evidence by kind of work in the sealed record.** Per-unit technology tags exist in the `unit_tech` table (`src/powr/ownership/doa.py`) but are not in the sealed unit records (`build_unit_records` in `src/powr/durability/metrics.py`). Add them from the next sealed month on. Sealed months are never rewritten, so earlier months mint credits from the technology summary each credential already carries.
-6. **Lever data.** Collaboration context: number of other contributors, share of units reviewed or merged by someone else, organization-owned or personal. This starts from the unit and commit tables built in `src/powr/ingest/git_index.py`, with review and merge data from the forge. Working-style signals where logs exist, from `src/powr/ingest/sessions.py`: human turns per unit, share of work delegated, corrections, time from first turn to merge. Investment in context from git: changes to agent instructions, skills and tool configuration.
-7. **Mock organizations and applicants.** Grow the generator in `tests/fixtures/make_fixture_repo.py` into a demo builder: one team repository, some personal repositories, several applicants with different profiles, one person who is on both sides, and dates chosen for the demo. It also supplies the skill and problem pairs with known answers that blind matching needs. The content is invented and covers data pipelines, data models, infrastructure, API services, web frontend and agent tooling. Sealed with the simulated clock that `seal(..., now=, stamp=False)` in `src/powr/seal/epoch.py` already supports, and marked as demo data.
-8. **Organization side.** The typed requirement: kinds of problem, families with accepted distance, kind of change (new or maintaining, structural or small), ownership level, levers, logistics, and for scoped work its length, hours and start. A command that drafts one from a posting or a description, the wishlist report, and signing. The same report is the posting checker for someone who has evidence and no organization. Deterministic first. Drafting with a model is an optional later step, and posting text is treated as untrusted input throughout.
-9. **Credits and slots.** Minting credits by kind of work, the starting slots, the ways of earning more, the signed spend of one of each, a countersignature from a device key checked against the account's published keys, and a local list of what has been spent. Signing reuses `src/powr/seal/keys.py` and `src/powr/seal/sdjwt.py`.
-10. **Explain your work.** A command that picks two or three recent units and writes a question for each from a fixed set of templates, filled only with typed facts: the revert, fix and rework counts in `build_unit_records` (`src/powr/durability/metrics.py`). It uses explicit links between a change and its fix (tier 1 in `src/powr/durability/cascades.py`), because the inferred ones are sometimes wrong. The applicant's answers are signed and stored for reuse, with suggested follow-ups for the interviewer.
-11. **Intake, review and answers.** Reuses `verify_bundle` in `src/powr/verify/verifier.py` and `present` in `src/powr/seal/epoch.py`. Adds the gate, the review by levers with typed reasons, the keyword-matcher baseline, and the signed answer to each applicant with its deadline and the slots it earns.
-12. **Blind matching.** Pairs of typed skills and typed problems from the mock data, with planted pairs whose answers are known; the check on answers; the slots earned; and a report proposing changes to the distances set in step 4. A person approves each change. It can also run on public postings read by the posting checker.
-13. **Live run on a real private profile**, on the machine that holds it. Nothing is published. It includes a real confirmation if an organization agrees to give one, signed by someone other than the engineer.
-14. **Reference ranges** from a fixed, published list of public repositories. Public records that applicants choose to share can be added to the list later.
-15. **Demo interface.** How the loop is shown is decided after it works.
+### Sprint 1 — Repo Guard, Shared Ontology & AI-Native Working-Style Signals
+
+- **1.1 Private-term scan CLI and git hook.** Small safety guard for this public repository. Reuse `leak_terms` and `leak_check` in `src/powr/deliver/publish.py`, upgrading short-term matching (`< 8` chars) to alphanumeric boundaries so ordinary words are not false-flagged, plus built-in secret, non-example email, and local-path checks installable as a `pre-commit` / `pre-push` git hook.
+- **1.2 Shared open-source ontology.** Add `rules/technologies.toml` and `rules/problems.toml` (automatically hashed by `source_tree_sha256()` via `rules/*.toml`) with:
+  - Technology families, architectural layers, aliases, and explicit pairwise distances covering 100% of `rules/default.toml`, `LANGUAGE_TECH`, and `CONFIG_TECHS` in `src/powr/ownership/fingerprint.py`, plus ~20 widely requested ecosystem neighbors.
+  - Technology first-release dates with sources, powering the impossible-ask detector.
+  - Diagnostic problem-class rules mapping stated goals/tool clusters to capability classes (e.g., dashboards + raw ingestion → Analytics Engineering / data platform).
+  - `powr ontology {validate,coverage,distance,check-years,export-json}` including a standalone coverage report (`--repo PATH`) listing untagged third-party imports so contributors know exactly what to add via PR.
+- **1.3 AI-orchestration, harness/guardrail, collaboration signals & zero-config `powr inspect`.** Add `src/powr/ownership/working_style.py` measuring harness/context engineering (Claude, Cursor, Copilot, Codex, Windsurf instructions, reusable skills, MCP configs, automated AI review policies), deterministic quality/safety guardrails (secret scanners, linters, CI/release workflows, test co-change), architectural specs/handoffs, system-layer breadth, and solo-vs-team collaboration context. Expose zero-config `powr inspect --repo PATH` emitting `powr-dossier/1` JSON directly from any local git repo without requiring `~/.powr/config.toml`.
+
+### Sprint 2 — Problem-First JD Translator, Ontological Matcher & ATS Kill-Shot
+
+- **2.1 Problem-First JD Translator & Wishlist BS Detector (`powr check-jd`).** Deterministic parser turning any pasted job posting or plain-English problem into `powr-problem-spec/1` with impossible asks, diagnostic role corrections, working-style levers, and required compensation/budget range. Validated on 15–25 real public JDs.
+- **2.2 AI-Native Matcher & Keyword-ATS Baseline (`powr match`).** Match `powr-dossier/1` against `powr-problem-spec/1` using family distances and working-style levers with typed explanations and zero composite score—side-by-side against a plain keyword-matching ATS baseline.
+- **2.3 Explain-Your-Work Interview Brief.** Generate 2–3 neutral architectural prompts from deterministic recent unit facts (Tier-1 links from `src/powr/durability/cascades.py`, high 21-day rework units, major structural changes, and core owned subsystems from `src/powr/durability/metrics.py` and `src/powr/ownership/doa.py`); strictly human-only isolation.
+- **2.4 Multi-persona calibration & public OSS spot-check.** Validate working-style signals on 10–15 diverse public OSS repos (AI-native, team backend/data/infra/frontend, solo indie) and locally on a private profile (kept strictly in `~/.powr`, never published). Build 4 canonical synthetic personas (*AI-Native Solution Architect*, *Hands-On Specialist*, *Solo Vibe Coder*, *Superficial "5-Year K8s" Keyword Stuffer*) for automated tests and the public demo.
+
+### Sprint 3 — $0 Client-Side Decentralized Web App (GitHub Pages)
+
+- **3.1 Static zero-backend web app (`site/`).** Clean HTML/CSS + vanilla ES modules powered by `ontology.json` exported from `rules/*.toml` (cross-language parity tested against Python):
+  - **ATS vs. `powr` Kill-Shot:** 3 one-click real-world scenarios showing Keyword ATS getting fooled while `powr` surfaces the honest builder + interview prompts.
+  - **Live JD BS Detector & Spec Builder:** Paste any real JD in-browser → instant impossible asks, diagnostic role correction, interactive Working-Style Lever sliders, comp range → download `problem-spec.json`.
+  - **Local Dossier Dropzone:** Drop your own local `dossier.json` → 100% in-browser private matching + shareable AI-Native Working-Style Card (zero uploads, $0 server cost).
+
+### Sprint 4 — Vision Lock & Launch Package
+
+- **4.1 Frozen v1 JSON Schemas.** Add `schemas/powr-dossier-v1.schema.json` and `schemas/powr-problem-spec-v1.schema.json` enforced in `pytest` (locking no-composite-score and typed-fact axioms).
+- **4.2 Contributor Rails & Launch README.** Add `CONTRIBUTING.md` (5-minute additive PR guides for technologies, release dates, role diagnostics, and coding-agent log parsers + explicit protocol axioms) and update `README.md` around the 30-second Kill-Shot and zero-config quickstart.
+
+### Post-Launch Milestone 5 — Sealed Per-Unit Tags & Zero-Leak Org Confirmation
+
+- **5.1 Per-unit technology tags & clone upgrade.** Write `unit_tech` tags into newly sealed unit leaves (`build_unit_records` in `src/powr/durability/metrics.py`) without rewriting earlier sealed epochs, and evaluate enabling Type-2/Type-3 clone kinds in `src/powr/durability/duplication.py` (versioned in `CONFIG_ID`).
+- **5.2 Deterministic recompute check & signed factual confirmation.** Recompute git-verifiable figures at a pinned `head_sha` and `observed_at` (accounting for merge/squash/rebase), separating self-reported AI logs, and store the reviewer's signed confirmation beside the seal (`src/powr/seal/keys.py`, `src/powr/seal/sdjwt.py`).
+- **5.3 Org-hosted GitHub Action / container.** Reusable GitHub Action so client organizations confirm fractional or team work inside their own GitHub boundary for $0 without private code leaving their repo.
+
+### Post-Launch Milestone 6 — Decentralized Openings Feed, Reciprocal Loop & Blind RL Calibration
+
+- **6.1 Decentralized openings feed & lightweight participation ledger.** PR-validated static JSON openings feeds (Homebrew-tap style on GitHub Pages) plus non-monetary tracking of confirmations and timely accept/reject decisions with typed reasons.
+- **6.2 Blind pairwise RL calibration.** Anonymized `(typed capability profile, typed problem spec)` pairs with planted gold pairs and ground-truth org outcomes—giving new grads and solo builders an on-ramp while generating human-reviewed PR proposals to tune ontology distances and matching weights.
 
 ## Parked
 
-Set aside because it is not on the path to the demo. Each can be picked up later.
+Set aside because it adds friction or infrastructure not needed to prove the core protocol. Each can be revisited if real adoption demands it.
 
-- **Public profile site and `did:web` hosting.** The credential is no longer meant to stand alone. The site builder and its leak check remain.
-- **Ethereum timestamp on chain, and mainnet.** The off-chain attestation chain is signed and verifies; putting it on chain needs a funded wallet and adds nothing to the demo.
-- **Revocation list.** Needed before real use, not for a demo.
-- **zkTLS proof** of what the forge reports. Attaching a proof works; generating and verifying one does not.
+- **Third-party hosted GitHub App reading private code.** Replaced by an org-hosted GitHub Action / container so private code never leaves the client's boundary.
+- **On-chain Ethereum/EAS timestamps and mainnet.** Off-chain signed chains already verify; on-chain writes add wallet friction without improving hiring signal.
+- **Cryptographically frozen job requirements.** Teams legitimately refine criteria as they learn; transparency at intake matters more than locking specs forever.
+- **SSH device-key countersigned spend tokens and Privacy Pass / RLN anonymous nullifiers.** Revisit only if a live multi-organization directory faces real spam or privacy-preserving rate-limiting needs.
+- **zkTLS proof generation and verification.** Attachment and hash checking remain in `src/powr/seal/zktls.py`; end-to-end generation is deferred.
+- **Hosted directory of openings and multi-user RL pooling server.** Local files and CLI workflows first.
+- **Revocation list (Bitstring Status List) and key rotation/recovery.** Needed before large-scale live deployment, not for proving the protocol.
 - **Pull-request maturity metric.**
-- **Key rotation and recovery.** Later, through the forge account.
-- **Running the GitHub App as a hosted service.** Step 3 runs from one machine. A service that reads other people's private code needs hosting, security work and a privacy policy.
-- **A shared directory of openings.** In the demo, openings are local files.
-- **Pooling blind answers from many people.** It needs a server and consent.
-- **A shared list of spent credits, and its privacy.** A real deployment needs every receiver to see spent credits without revealing where anyone applied. Two established approaches: single-use anonymous tokens from an issuer (Privacy Pass, RFC 9576 to 9578), and rate-limiting nullifiers.
-- **Logs from other coding assistants.**
-- **Inference receipts signed in a trusted environment**, so cost figures do not rest on local log files.
-- **Red-team run against a live screening model.** The tests prove that a history with planted instructions produces the same outputs as a clean one. This becomes relevant again when a model drafts requirements.
-- **Automatic monthly sealing.** Sealing is run by hand for now (see below). Real use needs it: applicants earn by sealing on time, and a step they have to remember is one more reason to leave.
+- **Log parsers for additional coding assistants.** Claude Code first; architecture remains pluggable.
+- **TEE-signed inference receipts** for non-self-reported AI cost telemetry.
+- **Red-team run against a live screening model.** Prompt-injection invariance tests already pass deterministically; re-run against live models once optional LLM JD drafting is added.
+- **Automatic scheduled monthly sealing.** Manual `powr seal` for now; automation comes once regular users depend on timely monthly epochs.
 
 ## Open questions
 
-- **What is a slot worth before there are openings to spend it on?** This is the largest hole in the plan. Blind matching on public postings gives early members something to do, but not somewhere to apply. A confirmed record that can be shown to anyone by link would pay off on the first day, and would reverse the decision that the credential does not stand alone.
-- Where does the analysis run once other organizations take part? The app has to read code; even read access to pull requests appears to include their diffs. Running inside the organization's own GitHub Actions would keep the code there.
-- Who at an organization may confirm? By default GitHub [lets a repository admin install an app](https://docs.github.com/en/organizations/managing-programmatic-access-to-your-organization/limiting-oauth-app-and-github-app-access-requests-and-installations) that asks for no organization or administration permissions, without the owner.
-- What stops openings that exist only to earn slots, or groups of friends confirming each other once each?
-- How much effort will an applicant put up with? If most leave before applying, cut steps before adding rewards.
-- How many slots does someone start with, what does each kind of participation earn, and how long is the deadline? If an answer never comes, are the credit and the slot returned?
-- Will a founder confirm people's work if it makes them easier to hire away?
-- How many credits does a piece of evidence mint, and when do they expire?
-- What is the least evidence that counts as a kind of work?
-- Which levers exist? Candidates: collaboration, working style, durability, ownership level, kind of change, recency, shipping, logistics.
-- What stops a participating organization from inflating its own people's records? Recomputing the figures and naming the signer's role help, but do not stop collusion.
-- Who maintains the families and kinds of problem? Disputes are settled by blind answers and real decisions, but someone has to approve the changes.
-- Should a signed requirement carry a compensation range, so a mismatch between what is asked and what is offered is visible before anyone applies?
-- Charging applicants is restricted in a number of places, and automated screening is regulated. What does a real deployment need beyond never selling credits and keeping a record that can be audited? A pending US case, Kistler v. Eightfold, argues that a vendor's applicant scores are consumer reports. The review here gives no score and a person decides, but get legal advice before any real use.
+- **SDK wrapper indirection in `src/powr/ownership/fingerprint.py`.** Direct import-bound AST detection misses engineers who consume a technology through an internal wrapper module (`from app.db import query`). What lightweight graph or module-level propagation closes that gap without reintroducing false credit for merely working near a library?
+- **Calibrating working-style reference ranges.** What public open-source repositories should anchor low / typical / high ranges for durability, harness investment, and system breadth so anyone can reproduce the baseline?
+- **Anti-gaming once live.** When the reciprocal loop moves beyond local demos, what stops rubber-stamp rejections to meet deadlines, fake postings to farm standing, or reciprocal confirmation rings?
+- **Open-source ontology governance.** Pull requests will grow technology families, release dates, and problem diagnostics—what review criteria and test cases keep the shared ontology clean as contributors add stacks?
+- **Legal review before multi-party deployment.** Refusing to emit composite scores, keeping applicants in control of their own dossiers, and keeping hiring decisions human reduces exposure under theories like *Kistler v. Eightfold AI* (FCRA/ICRAA consumer-report claims), but employment-law review is still required before operating a live matching service.
+- **GitHub Actions OIDC attestation upgrade.** Using `id-token: write` / `actions/attest` can cryptographically bind confirmations to an exact workflow and repository, though private-repo artifact attestations currently require GitHub Enterprise Cloud; keep reviewer-signed confirmations as the universal default.
 
 ## Sealing reminder
 

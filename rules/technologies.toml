@@ -1,0 +1,1019 @@
+# Shared open-source technology ontology.
+#
+# Maps every technology emitted by `rules/default.toml` and `src/powr/ownership/fingerprint.py`
+# (plus widely used ecosystem neighbors) to a family, architectural layer, first public
+# release date (with source), aliases, and problem classes.
+#
+# Distance scale: 0.0 = identical, 1.0 = unrelated. Within a family, `intra_family_distance`
+# applies unless overridden by an explicit `[[distances]]` entry.
+
+schema_version = 1
+
+layers = [
+    "language",
+    "data_ingestion",
+    "data_orchestration",
+    "data_warehouse",
+    "data_transformation",
+    "data_processing",
+    "streaming",
+    "database",
+    "backend_api",
+    "web_frontend",
+    "ai_agents",
+    "ml",
+    "infrastructure",
+    "containers_k8s",
+    "ci_cd",
+    "testing",
+]
+
+# ---- Technology Families ------------------------------------------------------------
+
+[families.workflow_orchestration]
+label = "Workflow & Data Orchestration"
+layer = "data_orchestration"
+intra_family_distance = 0.30
+problems = ["data_pipelines", "data_platform"]
+
+[families.sql_transformation]
+label = "SQL Transformation & Data Modeling"
+layer = "data_transformation"
+intra_family_distance = 0.25
+problems = ["analytics_engineering", "data_platform"]
+
+[families.data_ingestion]
+label = "Data Ingestion & EL Connectors"
+layer = "data_ingestion"
+intra_family_distance = 0.30
+problems = ["data_pipelines", "data_platform"]
+
+[families.cloud_data_warehouse]
+label = "Cloud & Analytical Data Warehouses"
+layer = "data_warehouse"
+intra_family_distance = 0.30
+problems = ["data_platform", "analytics_engineering"]
+
+[families.dataframe_processing]
+label = "DataFrame & Distributed Processing"
+layer = "data_processing"
+intra_family_distance = 0.35
+problems = ["data_pipelines", "data_science_ml"]
+
+[families.event_streaming]
+label = "Event Streaming & Task Queues"
+layer = "streaming"
+intra_family_distance = 0.35
+problems = ["data_pipelines", "backend_services"]
+
+[families.relational_database]
+label = "Relational Databases & ORMs"
+layer = "database"
+intra_family_distance = 0.30
+problems = ["backend_services", "data_platform"]
+
+[families.nosql_database]
+label = "NoSQL, Document & Key-Value Stores"
+layer = "database"
+intra_family_distance = 0.40
+problems = ["backend_services", "data_platform"]
+
+[families.cloud_object_storage]
+label = "Cloud Object Storage"
+layer = "infrastructure"
+intra_family_distance = 0.20
+problems = ["data_platform", "cloud_infrastructure"]
+
+[families.python_web_api]
+label = "Python Web & API Frameworks"
+layer = "backend_api"
+intra_family_distance = 0.30
+problems = ["backend_services"]
+
+[families.go_web_api]
+label = "Go Web & RPC Frameworks"
+layer = "backend_api"
+intra_family_distance = 0.35
+problems = ["backend_services"]
+
+[families.js_web_api]
+label = "JavaScript/TypeScript API Frameworks"
+layer = "backend_api"
+intra_family_distance = 0.35
+problems = ["backend_services"]
+
+[families.web_ui_framework]
+label = "Web UI & Frontend Frameworks"
+layer = "web_frontend"
+intra_family_distance = 0.35
+problems = ["web_frontend"]
+
+[families.llm_orchestration]
+label = "AI Agent & LLM Orchestration"
+layer = "ai_agents"
+intra_family_distance = 0.30
+problems = ["ai_agent_engineering"]
+
+[families.llm_provider_sdk]
+label = "LLM Provider SDKs & APIs"
+layer = "ai_agents"
+intra_family_distance = 0.20
+problems = ["ai_agent_engineering"]
+
+[families.ml_framework]
+label = "Machine Learning & Deep Learning Frameworks"
+layer = "ml"
+intra_family_distance = 0.35
+problems = ["data_science_ml"]
+
+[families.infrastructure_as_code]
+label = "Infrastructure as Code"
+layer = "infrastructure"
+intra_family_distance = 0.30
+problems = ["cloud_infrastructure"]
+
+[families.cloud_platform_infra]
+label = "Cloud Platform Infrastructure & SDKs"
+layer = "infrastructure"
+intra_family_distance = 0.35
+problems = ["cloud_infrastructure", "data_platform"]
+
+[families.container_orchestration]
+label = "Containers & Kubernetes"
+layer = "containers_k8s"
+intra_family_distance = 0.35
+problems = ["cloud_infrastructure"]
+
+[families.gitops_cd]
+label = "GitOps & Continuous Delivery"
+layer = "ci_cd"
+intra_family_distance = 0.25
+problems = ["cloud_infrastructure"]
+
+[families.ci_automation]
+label = "CI/CD Workflow Automation"
+layer = "ci_cd"
+intra_family_distance = 0.25
+problems = ["cloud_infrastructure", "platform_reliability_testing"]
+
+[families.testing_framework]
+label = "Automated Testing Frameworks"
+layer = "testing"
+intra_family_distance = 0.30
+problems = ["platform_reliability_testing", "backend_services"]
+
+[families.general_language]
+label = "General-Purpose Programming Languages"
+layer = "language"
+intra_family_distance = 0.55
+problems = ["backend_services"]
+
+[families.query_language]
+label = "Query & Analytical Languages"
+layer = "data_transformation"
+intra_family_distance = 0.25
+problems = ["analytics_engineering", "data_platform"]
+
+[families.shell_scripting]
+label = "Shell & Automation Scripting"
+layer = "infrastructure"
+intra_family_distance = 0.25
+problems = ["cloud_infrastructure"]
+
+[families.styling]
+label = "Web Styling"
+layer = "web_frontend"
+intra_family_distance = 0.25
+problems = ["web_frontend"]
+
+# ---- Technologies -------------------------------------------------------------------
+
+[technologies.dagster]
+label = "Dagster"
+family = "workflow_orchestration"
+layer = "data_orchestration"
+first_release = "2019-06"
+source = "https://github.com/dagster-io/dagster/releases"
+aliases = ["dagster-cloud", "dagster+"]
+problems = ["data_pipelines", "data_platform", "analytics_engineering"]
+
+[technologies.airflow]
+label = "Apache Airflow"
+family = "workflow_orchestration"
+layer = "data_orchestration"
+first_release = "2015-06"
+source = "https://airflow.apache.org/docs/apache-airflow/stable/release_notes.html"
+aliases = ["apache-airflow", "cloud-composer", "mwaa"]
+problems = ["data_pipelines", "data_platform"]
+
+[technologies.prefect]
+label = "Prefect"
+family = "workflow_orchestration"
+layer = "data_orchestration"
+first_release = "2019-03"
+source = "https://github.com/PrefectHQ/prefect/releases"
+aliases = []
+problems = ["data_pipelines", "data_platform"]
+
+[technologies.dbt]
+label = "dbt"
+family = "sql_transformation"
+layer = "data_transformation"
+first_release = "2016-06"
+source = "https://github.com/dbt-labs/dbt-core/releases"
+aliases = ["dbt-core", "dbt-cloud"]
+problems = ["analytics_engineering", "data_platform"]
+
+[technologies.sqlmesh]
+label = "SQLMesh"
+family = "sql_transformation"
+layer = "data_transformation"
+first_release = "2023-02"
+source = "https://github.com/TobikoData/sqlmesh/releases"
+aliases = []
+problems = ["analytics_engineering", "data_platform"]
+
+[technologies.dlt]
+label = "dlt (data load tool)"
+family = "data_ingestion"
+layer = "data_ingestion"
+first_release = "2022-09"
+source = "https://github.com/dlt-hub/dlt/releases"
+aliases = ["dlthub", "data-load-tool"]
+problems = ["data_pipelines", "data_platform"]
+
+[technologies.airbyte]
+label = "Airbyte"
+family = "data_ingestion"
+layer = "data_ingestion"
+first_release = "2020-07"
+source = "https://github.com/airbytehq/airbyte/releases"
+aliases = []
+problems = ["data_pipelines", "data_platform"]
+
+[technologies.fivetran]
+label = "Fivetran"
+family = "data_ingestion"
+layer = "data_ingestion"
+first_release = "2012-09"
+source = "https://www.fivetran.com/docs"
+aliases = []
+problems = ["data_pipelines", "data_platform"]
+
+[technologies.bigquery]
+label = "Google BigQuery"
+family = "cloud_data_warehouse"
+layer = "data_warehouse"
+first_release = "2010-05"
+source = "https://cloud.google.com/bigquery/docs/release-notes"
+aliases = ["bq", "google-bigquery"]
+problems = ["data_platform", "analytics_engineering"]
+
+[technologies.snowflake]
+label = "Snowflake"
+family = "cloud_data_warehouse"
+layer = "data_warehouse"
+first_release = "2014-10"
+source = "https://docs.snowflake.com/en/release-notes"
+aliases = ["snowflake-sql"]
+problems = ["data_platform", "analytics_engineering"]
+
+[technologies.databricks]
+label = "Databricks"
+family = "cloud_data_warehouse"
+layer = "data_warehouse"
+first_release = "2013-06"
+source = "https://docs.databricks.com/en/release-notes/index.html"
+aliases = ["delta-lake"]
+problems = ["data_platform", "data_pipelines", "data_science_ml"]
+
+[technologies.redshift]
+label = "Amazon Redshift"
+family = "cloud_data_warehouse"
+layer = "data_warehouse"
+first_release = "2012-11"
+source = "https://docs.aws.amazon.com/redshift/latest/mgmt/welcome.html"
+aliases = ["aws-redshift"]
+problems = ["data_platform", "analytics_engineering"]
+
+[technologies.duckdb]
+label = "DuckDB"
+family = "cloud_data_warehouse"
+layer = "data_warehouse"
+first_release = "2019-06"
+source = "https://github.com/duckdb/duckdb/releases"
+aliases = ["motherduck"]
+problems = ["data_platform", "analytics_engineering", "data_pipelines"]
+
+[technologies.clickhouse]
+label = "ClickHouse"
+family = "cloud_data_warehouse"
+layer = "data_warehouse"
+first_release = "2016-06"
+source = "https://github.com/ClickHouse/ClickHouse/releases"
+aliases = []
+problems = ["data_platform", "analytics_engineering"]
+
+[technologies.polars]
+label = "Polars"
+family = "dataframe_processing"
+layer = "data_processing"
+first_release = "2020-05"
+source = "https://github.com/pola-rs/polars/releases"
+aliases = []
+problems = ["data_pipelines", "data_science_ml"]
+
+[technologies.pandas]
+label = "pandas"
+family = "dataframe_processing"
+layer = "data_processing"
+first_release = "2008-01"
+source = "https://pandas.pydata.org/docs/whatsnew/index.html"
+aliases = []
+problems = ["data_pipelines", "data_science_ml"]
+
+[technologies.spark]
+label = "Apache Spark"
+family = "dataframe_processing"
+layer = "data_processing"
+first_release = "2010-05"
+source = "https://spark.apache.org/releases/"
+aliases = ["pyspark", "apache-spark"]
+problems = ["data_pipelines", "data_platform"]
+
+[technologies.kafka]
+label = "Apache Kafka"
+family = "event_streaming"
+layer = "streaming"
+first_release = "2011-01"
+source = "https://kafka.apache.org/downloads"
+aliases = ["apache-kafka", "confluent", "redpanda"]
+problems = ["data_pipelines", "backend_services"]
+
+[technologies.pubsub]
+label = "Google Cloud Pub/Sub"
+family = "event_streaming"
+layer = "streaming"
+first_release = "2015-03"
+source = "https://cloud.google.com/pubsub/docs/release-notes"
+aliases = ["gcp-pubsub", "cloud-pubsub"]
+problems = ["data_pipelines", "backend_services"]
+
+[technologies.cloud-tasks]
+label = "Google Cloud Tasks"
+family = "event_streaming"
+layer = "streaming"
+first_release = "2018-07"
+source = "https://cloud.google.com/tasks/docs/release-notes"
+aliases = ["gcp-cloud-tasks"]
+problems = ["backend_services", "data_pipelines"]
+
+[technologies.postgres]
+label = "PostgreSQL"
+family = "relational_database"
+layer = "database"
+first_release = "1996-07"
+source = "https://www.postgresql.org/docs/release/"
+aliases = ["postgresql", "psql", "pg"]
+problems = ["backend_services", "data_platform"]
+
+[technologies.mysql]
+label = "MySQL"
+family = "relational_database"
+layer = "database"
+first_release = "1995-05"
+source = "https://dev.mysql.com/doc/relnotes/mysql/"
+aliases = ["mariadb"]
+problems = ["backend_services"]
+
+[technologies.sqlite]
+label = "SQLite"
+family = "relational_database"
+layer = "database"
+first_release = "2000-08"
+source = "https://www.sqlite.org/chronology.html"
+aliases = []
+problems = ["backend_services"]
+
+[technologies.sqlalchemy]
+label = "SQLAlchemy"
+family = "relational_database"
+layer = "database"
+first_release = "2006-02"
+source = "https://docs.sqlalchemy.org/en/20/changelog/"
+aliases = ["alembic"]
+problems = ["backend_services"]
+
+[technologies.bigtable]
+label = "Google Cloud Bigtable"
+family = "nosql_database"
+layer = "database"
+first_release = "2015-05"
+source = "https://cloud.google.com/bigtable/docs/release-notes"
+aliases = ["cloud-bigtable"]
+problems = ["backend_services", "data_platform"]
+
+[technologies.firestore]
+label = "Cloud Firestore"
+family = "nosql_database"
+layer = "database"
+first_release = "2017-10"
+source = "https://firebase.google.com/support/releases"
+aliases = ["cloud-firestore"]
+problems = ["backend_services", "web_frontend"]
+
+[technologies.firebase]
+label = "Firebase"
+family = "nosql_database"
+layer = "backend_api"
+first_release = "2011-09"
+source = "https://firebase.google.com/support/releases"
+aliases = ["firebase-functions"]
+problems = ["backend_services", "web_frontend"]
+
+[technologies.redis]
+label = "Redis"
+family = "nosql_database"
+layer = "database"
+first_release = "2009-05"
+source = "https://github.com/redis/redis/releases"
+aliases = ["valkey"]
+problems = ["backend_services"]
+
+[technologies.cloud-storage]
+label = "Google Cloud Storage"
+family = "cloud_object_storage"
+layer = "infrastructure"
+first_release = "2010-05"
+source = "https://cloud.google.com/storage/docs/release-notes"
+aliases = ["gcs"]
+problems = ["data_platform", "cloud_infrastructure"]
+
+[technologies.fastapi]
+label = "FastAPI"
+family = "python_web_api"
+layer = "backend_api"
+first_release = "2018-12"
+source = "https://github.com/fastapi/fastapi/releases"
+aliases = ["starlette"]
+problems = ["backend_services"]
+
+[technologies.pydantic]
+label = "Pydantic"
+family = "python_web_api"
+layer = "backend_api"
+first_release = "2017-06"
+source = "https://github.com/pydantic/pydantic/releases"
+aliases = ["pydantic-v2"]
+problems = ["backend_services", "ai_agent_engineering"]
+
+[technologies.django]
+label = "Django"
+family = "python_web_api"
+layer = "backend_api"
+first_release = "2005-07"
+source = "https://docs.djangoproject.com/en/stable/releases/"
+aliases = ["drf", "django-rest-framework"]
+problems = ["backend_services"]
+
+[technologies.flask]
+label = "Flask"
+family = "python_web_api"
+layer = "backend_api"
+first_release = "2010-04"
+source = "https://flask.palletsprojects.com/en/stable/changes/"
+aliases = []
+problems = ["backend_services"]
+
+[technologies.grpc]
+label = "gRPC"
+family = "go_web_api"
+layer = "backend_api"
+first_release = "2015-02"
+source = "https://github.com/grpc/grpc/releases"
+aliases = ["protobuf"]
+problems = ["backend_services"]
+
+[technologies.go-http-framework]
+label = "Go HTTP Framework (Gin/Echo/Chi/Mux)"
+family = "go_web_api"
+layer = "backend_api"
+first_release = "2012-06"
+source = "https://github.com/gin-gonic/gin/releases"
+aliases = ["gin", "echo", "chi"]
+problems = ["backend_services"]
+
+[technologies.express]
+label = "Express.js"
+family = "js_web_api"
+layer = "backend_api"
+first_release = "2010-11"
+source = "https://github.com/expressjs/express/releases"
+aliases = ["expressjs"]
+problems = ["backend_services"]
+
+[technologies.graphql]
+label = "GraphQL"
+family = "js_web_api"
+layer = "backend_api"
+first_release = "2015-07"
+source = "https://spec.graphql.org/"
+aliases = ["apollo", "apollo-graphql"]
+problems = ["backend_services", "web_frontend"]
+
+[technologies.react]
+label = "React"
+family = "web_ui_framework"
+layer = "web_frontend"
+first_release = "2013-05"
+source = "https://github.com/facebook/react/releases"
+aliases = ["reactjs", "react.js"]
+problems = ["web_frontend"]
+
+[technologies.preact]
+label = "Preact"
+family = "web_ui_framework"
+layer = "web_frontend"
+first_release = "2015-09"
+source = "https://github.com/preactjs/preact/releases"
+aliases = []
+problems = ["web_frontend"]
+
+[technologies.nextjs]
+label = "Next.js"
+family = "web_ui_framework"
+layer = "web_frontend"
+first_release = "2016-10"
+source = "https://github.com/vercel/next.js/releases"
+aliases = ["next.js", "next"]
+problems = ["web_frontend", "backend_services"]
+
+[technologies.vue]
+label = "Vue.js"
+family = "web_ui_framework"
+layer = "web_frontend"
+first_release = "2014-02"
+source = "https://github.com/vuejs/core/releases"
+aliases = ["vuejs", "vue.js", "nuxt"]
+problems = ["web_frontend"]
+
+[technologies.svelte]
+label = "Svelte"
+family = "web_ui_framework"
+layer = "web_frontend"
+first_release = "2016-11"
+source = "https://github.com/sveltejs/svelte/releases"
+aliases = ["sveltekit"]
+problems = ["web_frontend"]
+
+[technologies.langchain]
+label = "LangChain"
+family = "llm_orchestration"
+layer = "ai_agents"
+first_release = "2022-10"
+source = "https://github.com/langchain-ai/langchain/releases"
+aliases = []
+problems = ["ai_agent_engineering"]
+
+[technologies.langgraph]
+label = "LangGraph"
+family = "llm_orchestration"
+layer = "ai_agents"
+first_release = "2024-01"
+source = "https://github.com/langchain-ai/langgraph/releases"
+aliases = []
+problems = ["ai_agent_engineering"]
+
+[technologies.llamaindex]
+label = "LlamaIndex"
+family = "llm_orchestration"
+layer = "ai_agents"
+first_release = "2022-11"
+source = "https://github.com/run-llama/llama_index/releases"
+aliases = ["llama-index"]
+problems = ["ai_agent_engineering"]
+
+[technologies.mcp]
+label = "Model Context Protocol (MCP)"
+family = "llm_orchestration"
+layer = "ai_agents"
+first_release = "2024-11"
+source = "https://github.com/modelcontextprotocol/specification"
+aliases = ["fastmcp", "model-context-protocol"]
+problems = ["ai_agent_engineering"]
+
+[technologies.anthropic-sdk]
+label = "Anthropic API / SDK"
+family = "llm_provider_sdk"
+layer = "ai_agents"
+first_release = "2023-03"
+source = "https://github.com/anthropics/anthropic-sdk-python/releases"
+aliases = ["claude-api", "anthropic"]
+problems = ["ai_agent_engineering"]
+
+[technologies.openai-sdk]
+label = "OpenAI API / SDK"
+family = "llm_provider_sdk"
+layer = "ai_agents"
+first_release = "2020-06"
+source = "https://github.com/openai/openai-python/releases"
+aliases = ["openai-api", "openai"]
+problems = ["ai_agent_engineering"]
+
+[technologies.vertex-ai]
+label = "Google Vertex AI"
+family = "ml_framework"
+layer = "ml"
+first_release = "2021-05"
+source = "https://cloud.google.com/vertex-ai/docs/release-notes"
+aliases = ["vertexai"]
+problems = ["data_science_ml", "ai_agent_engineering"]
+
+[technologies.pytorch]
+label = "PyTorch"
+family = "ml_framework"
+layer = "ml"
+first_release = "2016-09"
+source = "https://github.com/pytorch/pytorch/releases"
+aliases = ["torch"]
+problems = ["data_science_ml"]
+
+[technologies.tensorflow]
+label = "TensorFlow"
+family = "ml_framework"
+layer = "ml"
+first_release = "2015-11"
+source = "https://github.com/tensorflow/tensorflow/releases"
+aliases = ["tf-ml", "keras"]
+problems = ["data_science_ml"]
+
+[technologies.scikit-learn]
+label = "scikit-learn"
+family = "ml_framework"
+layer = "ml"
+first_release = "2010-02"
+source = "https://scikit-learn.org/stable/whats_new.html"
+aliases = ["sklearn"]
+problems = ["data_science_ml"]
+
+[technologies.terraform]
+label = "Terraform"
+family = "infrastructure_as_code"
+layer = "infrastructure"
+first_release = "2014-07"
+source = "https://github.com/hashicorp/terraform/releases"
+aliases = ["tf", "hcl"]
+problems = ["cloud_infrastructure"]
+
+[technologies.opentofu]
+label = "OpenTofu"
+family = "infrastructure_as_code"
+layer = "infrastructure"
+first_release = "2023-09"
+source = "https://github.com/opentofu/opentofu/releases"
+aliases = ["tofu"]
+problems = ["cloud_infrastructure"]
+
+[technologies.pulumi]
+label = "Pulumi"
+family = "infrastructure_as_code"
+layer = "infrastructure"
+first_release = "2018-06"
+source = "https://github.com/pulumi/pulumi/releases"
+aliases = []
+problems = ["cloud_infrastructure"]
+
+[technologies.gcp-infrastructure]
+label = "Google Cloud Platform (GCP)"
+family = "cloud_platform_infra"
+layer = "infrastructure"
+first_release = "2008-04"
+source = "https://cloud.google.com/release-notes"
+aliases = ["gcp", "google-cloud"]
+problems = ["cloud_infrastructure", "data_platform"]
+
+[technologies.aws-infrastructure]
+label = "Amazon Web Services (AWS)"
+family = "cloud_platform_infra"
+layer = "infrastructure"
+first_release = "2006-03"
+source = "https://aws.amazon.com/new/"
+aliases = ["aws"]
+problems = ["cloud_infrastructure", "data_platform"]
+
+[technologies.aws-sdk]
+label = "AWS SDK (boto3 / botocore)"
+family = "cloud_platform_infra"
+layer = "infrastructure"
+first_release = "2006-03"
+source = "https://github.com/boto/boto3/releases"
+aliases = ["boto3", "botocore"]
+problems = ["cloud_infrastructure", "backend_services", "data_pipelines"]
+
+[technologies.docker]
+label = "Docker"
+family = "container_orchestration"
+layer = "containers_k8s"
+first_release = "2013-03"
+source = "https://docs.docker.com/engine/release-notes/"
+aliases = ["dockerfile", "docker-compose"]
+problems = ["cloud_infrastructure", "backend_services"]
+
+[technologies.kubernetes]
+label = "Kubernetes"
+family = "container_orchestration"
+layer = "containers_k8s"
+first_release = "2014-06"
+source = "https://github.com/kubernetes/kubernetes/releases"
+aliases = ["k8s", "gke", "eks"]
+problems = ["cloud_infrastructure"]
+
+[technologies.kubernetes-client]
+label = "Kubernetes API Client / Operators"
+family = "container_orchestration"
+layer = "containers_k8s"
+first_release = "2015-07"
+source = "https://github.com/kubernetes/client-go/releases"
+aliases = ["client-go", "k8s-operator"]
+problems = ["cloud_infrastructure", "backend_services"]
+
+[technologies.helm]
+label = "Helm"
+family = "container_orchestration"
+layer = "containers_k8s"
+first_release = "2015-10"
+source = "https://github.com/helm/helm/releases"
+aliases = ["helm-charts"]
+problems = ["cloud_infrastructure"]
+
+[technologies.argo-cd]
+label = "Argo CD"
+family = "gitops_cd"
+layer = "ci_cd"
+first_release = "2018-04"
+source = "https://github.com/argoproj/argo-cd/releases"
+aliases = ["argocd"]
+problems = ["cloud_infrastructure"]
+
+[technologies.flux]
+label = "Flux CD"
+family = "gitops_cd"
+layer = "ci_cd"
+first_release = "2016-09"
+source = "https://github.com/fluxcd/flux2/releases"
+aliases = ["fluxcd"]
+problems = ["cloud_infrastructure"]
+
+[technologies.github-actions]
+label = "GitHub Actions"
+family = "ci_automation"
+layer = "ci_cd"
+first_release = "2018-10"
+source = "https://github.blog/changelog/label/actions/"
+aliases = ["gha", "gh-actions"]
+problems = ["cloud_infrastructure", "platform_reliability_testing"]
+
+[technologies.gitlab-ci]
+label = "GitLab CI/CD"
+family = "ci_automation"
+layer = "ci_cd"
+first_release = "2012-11"
+source = "https://about.gitlab.com/releases/"
+aliases = ["gitlab-cicd"]
+problems = ["cloud_infrastructure", "platform_reliability_testing"]
+
+[technologies.cloud-build]
+label = "Google Cloud Build"
+family = "ci_automation"
+layer = "ci_cd"
+first_release = "2016-07"
+source = "https://cloud.google.com/build/docs/release-notes"
+aliases = ["gcp-cloud-build"]
+problems = ["cloud_infrastructure", "platform_reliability_testing"]
+
+[technologies.pytest]
+label = "pytest"
+family = "testing_framework"
+layer = "testing"
+first_release = "2004-11"
+source = "https://docs.pytest.org/en/stable/changelog.html"
+aliases = []
+problems = ["platform_reliability_testing", "backend_services"]
+
+[technologies.python]
+label = "Python"
+family = "general_language"
+layer = "language"
+first_release = "1991-02"
+source = "https://www.python.org/doc/versions/"
+aliases = ["py", "python3"]
+problems = ["backend_services", "data_pipelines", "data_science_ml", "ai_agent_engineering"]
+
+[technologies.go]
+label = "Go"
+family = "general_language"
+layer = "language"
+first_release = "2009-11"
+source = "https://go.dev/doc/devel/release"
+aliases = ["golang"]
+problems = ["backend_services", "cloud_infrastructure"]
+
+[technologies.typescript]
+label = "TypeScript"
+family = "general_language"
+layer = "language"
+first_release = "2012-10"
+source = "https://github.com/microsoft/TypeScript/releases"
+aliases = ["ts"]
+problems = ["web_frontend", "backend_services"]
+
+[technologies.javascript]
+label = "JavaScript"
+family = "general_language"
+layer = "language"
+first_release = "1995-12"
+source = "https://tc39.es/ecma262/"
+aliases = ["js", "node", "nodejs", "node.js"]
+problems = ["web_frontend", "backend_services"]
+
+[technologies.rust]
+label = "Rust"
+family = "general_language"
+layer = "language"
+first_release = "2010-07"
+source = "https://releases.rs/"
+aliases = []
+problems = ["backend_services", "cloud_infrastructure"]
+
+[technologies.java]
+label = "Java"
+family = "general_language"
+layer = "language"
+first_release = "1995-05"
+source = "https://www.oracle.com/java/technologies/java-se-support-roadmap.html"
+aliases = ["jvm"]
+problems = ["backend_services", "data_pipelines"]
+
+[technologies.kotlin]
+label = "Kotlin"
+family = "general_language"
+layer = "language"
+first_release = "2011-07"
+source = "https://kotlinlang.org/docs/releases.html"
+aliases = []
+problems = ["backend_services"]
+
+[technologies.ruby]
+label = "Ruby"
+family = "general_language"
+layer = "language"
+first_release = "1995-12"
+source = "https://www.ruby-lang.org/en/downloads/releases/"
+aliases = ["rails", "ruby-on-rails"]
+problems = ["backend_services"]
+
+[technologies.csharp]
+label = "C#"
+family = "general_language"
+layer = "language"
+first_release = "2000-07"
+source = "https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-version-history"
+aliases = ["c#", "dotnet", ".net"]
+problems = ["backend_services"]
+
+[technologies.sql]
+label = "SQL"
+family = "query_language"
+layer = "data_transformation"
+first_release = "1974-01"
+source = "https://www.iso.org/standard/76583.html"
+aliases = ["ansi-sql", "tsql", "plsql"]
+problems = ["analytics_engineering", "data_platform", "backend_services"]
+
+[technologies.shell]
+label = "Shell / Bash"
+family = "shell_scripting"
+layer = "infrastructure"
+first_release = "1979-01"
+source = "https://www.gnu.org/software/bash/"
+aliases = ["bash", "zsh", "sh"]
+problems = ["cloud_infrastructure"]
+
+[technologies.css]
+label = "CSS"
+family = "styling"
+layer = "web_frontend"
+first_release = "1996-12"
+source = "https://www.w3.org/Style/CSS/"
+aliases = ["scss", "sass", "tailwind", "tailwindcss"]
+problems = ["web_frontend"]
+
+# ---- Explicit Pairwise Distance Overrides & Cross-Family Bridges --------------------
+
+[[distances]]
+a = "terraform"
+b = "opentofu"
+distance = 0.05
+reason = "Drop-in HCL fork with shared provider ecosystem"
+
+[[distances]]
+a = "react"
+b = "preact"
+distance = 0.15
+reason = "Near-identical component and hooks API"
+
+[[distances]]
+a = "react"
+b = "nextjs"
+distance = 0.20
+reason = "Next.js builds directly on React"
+
+[[distances]]
+a = "typescript"
+b = "javascript"
+distance = 0.15
+reason = "TypeScript is a typed superset of JavaScript"
+
+[[distances]]
+a = "java"
+b = "kotlin"
+distance = 0.25
+reason = "Interoperable JVM languages"
+
+[[distances]]
+a = "dagster"
+b = "airflow"
+distance = 0.30
+reason = "Python-native data workflow orchestrators"
+
+[[distances]]
+a = "dagster"
+b = "prefect"
+distance = 0.25
+reason = "Modern Python asset and flow orchestrators"
+
+[[distances]]
+a = "dbt"
+b = "sqlmesh"
+distance = 0.20
+reason = "SQL-first transformation and lineage frameworks"
+
+[[distances]]
+a = "dbt"
+b = "sql"
+distance = 0.35
+reason = "dbt models are primarily templated SQL"
+
+[[distances]]
+a = "polars"
+b = "pandas"
+distance = 0.30
+reason = "Python DataFrame libraries with different execution models"
+
+[[distances]]
+a = "langchain"
+b = "langgraph"
+distance = 0.20
+reason = "LangGraph extends LangChain for stateful agent graphs"
+
+[[distances]]
+a = "anthropic-sdk"
+b = "openai-sdk"
+distance = 0.15
+reason = "Comparable structured tool-calling LLM APIs"
+
+[[distances]]
+a = "kubernetes"
+b = "helm"
+distance = 0.25
+reason = "Helm packages and templates Kubernetes manifests"
+
+[[distances]]
+a = "kubernetes"
+b = "kubernetes-client"
+distance = 0.25
+reason = "Programmatic control of Kubernetes resources"
+
+[[distances]]
+a = "docker"
+b = "kubernetes"
+distance = 0.45
+reason = "Containers are the runtime unit orchestrated by Kubernetes"
+
+[[distances]]
+a = "aws-infrastructure"
+b = "aws-sdk"
+distance = 0.30
+reason = "Declarative AWS infrastructure vs. programmatic AWS APIs"
+
+[[distances]]
+a = "gcp-infrastructure"
+b = "bigquery"
+distance = 0.40
+reason = "Managed data warehouse inside GCP"
+
+[[distances]]
+a = "firebase"
+b = "firestore"
+distance = 0.20
+reason = "Firestore is the primary database of the Firebase platform"

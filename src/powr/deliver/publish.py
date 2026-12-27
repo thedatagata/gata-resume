@@ -10,6 +10,7 @@ private profiles; a single hit stops the build.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -75,18 +76,43 @@ def _decoded(text: str) -> str:
     return "\n".join(out)
 
 
+SHORT_TERM_LIMIT = 8
+
+
+def compile_term_matcher(term: str) -> re.Pattern[str]:
+    """Compile a case-insensitive matcher; short terms require alphanumeric boundaries."""
+    low = term.lower()
+    escaped = re.escape(low)
+    if len(low) < SHORT_TERM_LIMIT:
+        left = r"(?<![a-z0-9])" if low[0].isalnum() else ""
+        right = r"(?![a-z0-9])" if low[-1].isalnum() else ""
+        return re.compile(f"{left}{escaped}{right}")
+    return re.compile(escaped)
+
+
+def find_term_hits(lower_text: str, matchers: list[tuple[str, re.Pattern[str]]]) -> list[str]:
+    """Return every term whose compiled matcher fires on ``lower_text``."""
+    return [term for term, pat in matchers if pat.search(lower_text)]
+
+
 def leak_check(site: Path, terms: list[str]) -> list[tuple[str, str]]:
-    hits = []
-    lowered = [(t, t.lower()) for t in terms]
+    hits: list[tuple[str, str]] = []
+    matchers = [(t, compile_term_matcher(t)) for t in terms if t]
+    if not matchers:
+        return hits
     for f in sorted(p for p in site.rglob("*") if p.is_file()):
         try:
-            text = f.read_text(errors="replace")
+            raw = f.read_bytes()
         except OSError:
             continue
+        if f.suffix not in (".sdjwt", ".jwt") and b"\x00" in raw[:4096]:
+            continue
+        text = raw.decode("utf-8", errors="replace")
         if f.suffix in (".sdjwt", ".jwt"):
             text += "\n" + _decoded(text)
-        hay = (f.relative_to(site).as_posix() + "\n" + text).lower()
-        hits += [(f.relative_to(site).as_posix(), term) for term, low in lowered if low in hay]
+        rel = f.relative_to(site).as_posix()
+        hay = (rel + "\n" + text).lower()
+        hits += [(rel, term) for term in find_term_hits(hay, matchers)]
     return hits
 
 

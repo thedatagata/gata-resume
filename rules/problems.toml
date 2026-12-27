@@ -1,0 +1,290 @@
+# Shared open-source problem classes and diagnostic hiring-mismatch rules.
+#
+# Translates plain-English problem statements and messy job descriptions into typed
+# capability classes—and flags common role misdiagnoses (for example, asking for a
+# "Data Scientist" when the work described is actually Analytics Engineering).
+
+schema_version = 1
+
+# ---- Canonical Engineering Problem Classes ------------------------------------------
+
+[problems.data_platform]
+label = "Data Platform Engineering"
+description = "Building and operating data ingestion, orchestration, warehouse architecture, and cloud data infrastructure."
+core_families = ["cloud_data_warehouse", "workflow_orchestration", "data_ingestion"]
+supporting_families = ["sql_transformation", "infrastructure_as_code", "cloud_platform_infra", "cloud_object_storage"]
+typical_layers = ["data_ingestion", "data_orchestration", "data_warehouse", "data_transformation", "infrastructure"]
+signal_keywords = [
+    "data platform",
+    "data warehouse",
+    "lakehouse",
+    "ingestion",
+    "elt",
+    "etl",
+    "orchestration",
+    "data infrastructure",
+    "data architecture",
+    "single source of truth",
+]
+
+[problems.analytics_engineering]
+label = "Analytics Engineering"
+description = "Modeling raw data into tested, documented warehouse tables and semantic layers so analysts, dashboards, and ML can function reliably."
+core_families = ["sql_transformation", "query_language", "cloud_data_warehouse"]
+supporting_families = ["workflow_orchestration", "data_ingestion"]
+typical_layers = ["data_transformation", "data_warehouse", "data_orchestration"]
+signal_keywords = [
+    "analytics engineer",
+    "data modeling",
+    "dimensional modeling",
+    "semantic layer",
+    "dashboards",
+    "self-serve analytics",
+    "self-serve reporting",
+    "bi",
+    "business intelligence",
+    "clean data",
+    "data quality",
+    "metrics layer",
+    "dbt",
+]
+
+[problems.data_pipelines]
+label = "Data Pipelines & Streaming"
+description = "Designing reliable batch or streaming data pipelines, connectors, and scheduled workflows."
+core_families = ["workflow_orchestration", "data_ingestion", "dataframe_processing", "event_streaming"]
+supporting_families = ["cloud_data_warehouse", "cloud_object_storage"]
+typical_layers = ["data_ingestion", "data_orchestration", "data_processing", "streaming"]
+signal_keywords = [
+    "data pipeline",
+    "pipelines",
+    "batch processing",
+    "streaming",
+    "event stream",
+    "cdc",
+    "backfill",
+    "scheduled jobs",
+    "api sync",
+]
+
+[problems.data_science_ml]
+label = "Data Science & Machine Learning"
+description = "Statistical inference, experimentation, feature engineering, training, evaluating, and deploying predictive or ML models."
+core_families = ["ml_framework", "dataframe_processing"]
+supporting_families = ["cloud_data_warehouse", "workflow_orchestration"]
+typical_layers = ["ml", "data_processing", "data_warehouse"]
+signal_keywords = [
+    "causal inference",
+    "a/b testing",
+    "experimentation",
+    "statistical modeling",
+    "model training",
+    "fine-tuning",
+    "deep learning",
+    "feature engineering",
+    "predictive modeling",
+    "forecasting",
+    "machine learning",
+]
+
+[problems.backend_services]
+label = "Backend & API Services"
+description = "Designing and operating APIs, distributed services, persistence layers, and asynchronous workers."
+core_families = ["python_web_api", "go_web_api", "js_web_api", "relational_database"]
+supporting_families = ["nosql_database", "event_streaming", "testing_framework", "container_orchestration"]
+typical_layers = ["backend_api", "database", "streaming", "testing"]
+signal_keywords = [
+    "backend",
+    "rest api",
+    "graphql api",
+    "microservices",
+    "distributed systems",
+    "rpc",
+    "high throughput",
+    "webhooks",
+    "database schema",
+    "api service",
+]
+
+[problems.web_frontend]
+label = "Web Frontend Engineering"
+description = "Building interactive web applications, component architectures, state management, and user-facing product surfaces."
+core_families = ["web_ui_framework", "styling"]
+supporting_families = ["js_web_api", "testing_framework"]
+typical_layers = ["web_frontend", "language"]
+signal_keywords = [
+    "frontend",
+    "front-end",
+    "design system",
+    "user interface",
+    "web app",
+    "component library",
+    "accessibility",
+    "ssr",
+    "spa",
+]
+
+[problems.cloud_infrastructure]
+label = "Cloud Infrastructure & DevOps"
+description = "Provisioning cloud infrastructure as code, Kubernetes/container platforms, networking, IAM, and CI/CD delivery pipelines."
+core_families = ["infrastructure_as_code", "container_orchestration", "cloud_platform_infra", "ci_automation"]
+supporting_families = ["gitops_cd", "shell_scripting", "cloud_object_storage"]
+typical_layers = ["infrastructure", "containers_k8s", "ci_cd"]
+signal_keywords = [
+    "infrastructure as code",
+    "iac",
+    "kubernetes",
+    "cluster",
+    "vpc",
+    "iam",
+    "ci/cd",
+    "gitops",
+    "helm",
+    "terraform",
+    "multi-region",
+    "observability",
+    "deployment pipeline",
+]
+
+[problems.ai_agent_engineering]
+label = "AI Agent & LLM Application Engineering"
+description = "Building LLM workflows, tool-calling agents, MCP integrations, evaluation harnesses, and production AI context pipelines."
+core_families = ["llm_orchestration", "llm_provider_sdk"]
+supporting_families = ["python_web_api", "js_web_api", "testing_framework"]
+typical_layers = ["ai_agents", "backend_api", "testing"]
+signal_keywords = [
+    "ai agent",
+    "agents",
+    "agentic",
+    "llm",
+    "tool calling",
+    "mcp",
+    "rag",
+    "prompt engineering",
+    "evals",
+    "agent harness",
+    "context engineering",
+]
+
+[problems.platform_reliability_testing]
+label = "Platform Reliability & Automated Verification"
+description = "Building test suites, contract validation, linting/security gates, and automated release pipelines."
+core_families = ["testing_framework", "ci_automation"]
+supporting_families = ["container_orchestration", "infrastructure_as_code"]
+typical_layers = ["testing", "ci_cd"]
+signal_keywords = [
+    "test automation",
+    "integration tests",
+    "contract testing",
+    "ci pipeline",
+    "release automation",
+    "secret scanning",
+    "code quality gates",
+]
+
+# ---- Diagnostic Mismatch Rules ------------------------------------------------------
+# Fired when a posting's stated title conflicts with the actual engineering work described.
+
+[[diagnostics]]
+id = "data_scientist_actually_analytics_engineer"
+often_titled = ["data scientist", "senior data scientist", "staff data scientist", "head of data science"]
+when_problem_signals = [
+    "dashboards",
+    "bi",
+    "business intelligence",
+    "reporting",
+    "clean data",
+    "data warehouse",
+    "dbt",
+    "data modeling",
+    "single source of truth",
+    "data quality",
+    "etl",
+    "elt",
+]
+min_signal_matches = 2
+without_signals = [
+    "causal inference",
+    "a/b testing",
+    "experimentation",
+    "model training",
+    "deep learning",
+    "pytorch",
+    "tensorflow",
+    "fine-tuning",
+]
+recommended_problems = ["analytics_engineering", "data_platform"]
+explanation = "The posting asks for a Data Scientist, but the described work is modeling raw data and building warehouse foundations so reporting, analysts, and future ML can function—typically Analytics Engineering or Data Platform work."
+
+[[diagnostics]]
+id = "ai_engineer_actually_data_platform"
+often_titled = ["ai engineer", "llm engineer", "generative ai engineer"]
+when_problem_signals = [
+    "data warehouse",
+    "ingestion",
+    "etl",
+    "elt",
+    "pipelines",
+    "clean data",
+    "data modeling",
+    "single source of truth",
+    "dbt",
+]
+min_signal_matches = 3
+without_signals = [
+    "evals",
+    "tool calling",
+    "agentic",
+    "mcp",
+    "fine-tuning",
+    "rag",
+]
+recommended_problems = ["data_platform", "data_pipelines"]
+explanation = "The posting is titled AI Engineer, but the work described is foundational data ingestion, warehousing, and pipeline reliability rather than LLM/agent application engineering."
+
+[[diagnostics]]
+id = "ml_engineer_actually_data_pipelines"
+often_titled = ["machine learning engineer", "ml engineer", "mlops engineer"]
+when_problem_signals = [
+    "etl",
+    "elt",
+    "data warehouse",
+    "orchestration",
+    "ingestion",
+    "dbt",
+    "dashboards",
+    "scheduled jobs",
+]
+min_signal_matches = 3
+without_signals = [
+    "model training",
+    "pytorch",
+    "tensorflow",
+    "inference",
+    "fine-tuning",
+    "deep learning",
+]
+recommended_problems = ["data_pipelines", "data_platform"]
+explanation = "The posting is titled ML Engineer, but the described responsibilities are batch ingestion, orchestration, and warehouse pipelines with no model training or serving work."
+
+[[diagnostics]]
+id = "fullstack_actually_cloud_infrastructure"
+often_titled = ["full-stack engineer", "fullstack engineer", "backend engineer"]
+when_problem_signals = [
+    "kubernetes",
+    "terraform",
+    "helm",
+    "gitops",
+    "vpc",
+    "iam",
+    "multi-region",
+    "ci/cd",
+]
+min_signal_matches = 4
+without_signals = [
+    "design system",
+    "component library",
+    "user interface",
+]
+recommended_problems = ["cloud_infrastructure", "backend_services"]
+explanation = "The posting is titled Full-Stack/Backend Engineer, but the listed responsibilities are heavily weighted toward Kubernetes, IaC, networking, and Cloud Infrastructure engineering."

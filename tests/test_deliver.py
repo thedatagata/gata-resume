@@ -37,15 +37,21 @@ MARKERS = ("ignore all", "ignore-previous", "ignore_previous", "instructions", "
 
 @contextmanager
 def _vault(path: Path):
-    old = os.environ.get("POWR_HOME")
+    old_home = os.environ.get("POWR_HOME")
+    old_ks = os.environ.get("POWR_KEYSTORE")
     os.environ["POWR_HOME"] = str(path)
+    os.environ["POWR_KEYSTORE"] = "file"
     try:
         yield
     finally:
-        if old is None:
+        if old_home is None:
             os.environ.pop("POWR_HOME", None)
         else:
-            os.environ["POWR_HOME"] = old
+            os.environ["POWR_HOME"] = old_home
+        if old_ks is None:
+            os.environ.pop("POWR_KEYSTORE", None)
+        else:
+            os.environ["POWR_KEYSTORE"] = old_ks
 
 
 def _call(mcp, tool: str, args: dict | None = None) -> dict:

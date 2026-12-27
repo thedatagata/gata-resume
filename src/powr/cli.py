@@ -164,6 +164,93 @@ def cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_leak_check(args: argparse.Namespace) -> int:
+    from powr.deliver import leak_guard
+
+    repo_root = Path.cwd()
+    if args.install_hook:
+        hook_path = leak_guard.install_hook(repo_root, args.install_hook, force=args.force)
+        print(json.dumps({"installed_hook": str(hook_path)}, indent=2))
+        return 0
+    terms = leak_guard.load_vault_terms(require_vault=args.require_vault)
+    if args.staged:
+        result = leak_guard.scan_staged(repo_root, terms)
+    elif args.paths:
+        result = leak_guard.scan_paths([Path(p) for p in args.paths], repo_root, terms)
+    else:
+        result = leak_guard.scan_tracked(repo_root, terms)
+    print(json.dumps(result, indent=2))
+    return 1 if result["hits"] else 0
+
+
+def cmd_ontology(args: argparse.Namespace) -> int:
+    from datetime import date
+
+    from powr.ontology import coverage, schema
+
+    action = args.ontology_cmd
+    if action == "validate":
+        errors = schema.validate()
+        print(json.dumps({"ok": not errors, "errors": errors}, indent=2))
+        return 0 if not errors else 1
+    if action == "coverage":
+        if args.profile:
+            cfg = config.load()
+            result = coverage.analyze_profile(cfg.profile(args.profile))
+        else:
+            result = coverage.analyze_repo(Path(args.repo).resolve())
+        print(json.dumps(result, indent=2))
+        return 0
+    if action == "distance":
+        ont = schema.load()
+        res = ont.distance(args.tech_a, args.tech_b)
+        if res is None:
+            print(json.dumps({"error": "unknown_technology", "a": args.tech_a, "b": args.tech_b}, indent=2))
+            return 1
+        print(json.dumps(res.to_dict(), indent=2))
+        return 0
+    if action == "check-years":
+        ont = schema.load()
+        as_of: date | None = None
+        if args.as_of:
+            parts = args.as_of.split("-")
+            as_of = date(int(parts[0]), int(parts[1]) if len(parts) > 1 else 1, int(parts[2]) if len(parts) > 2 else 1)
+        res = ont.check_years(args.tech, args.years, as_of=as_of)
+        if res is None:
+            print(json.dumps({"error": "unknown_technology", "technology": args.tech}, indent=2))
+            return 1
+        print(json.dumps(res.to_dict(), indent=2))
+        return 0 if res.possible else 1
+    if action == "export-json":
+        ont = schema.load()
+        payload = json.dumps(ont.to_json_dict(), indent=2, sort_keys=True) + "\n"
+        if args.out:
+            out_path = Path(args.out)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(payload, encoding="utf-8")
+            print(json.dumps({"written": str(out_path), "technologies": len(ont.technologies)}, indent=2))
+        else:
+            print(payload, end="")
+        return 0
+    return 1
+
+
+def cmd_inspect(args: argparse.Namespace) -> int:
+    from powr.ownership.working_style import inspect_repo
+
+    emails = {e.lower() for e in args.email} if args.email else None
+    dossier = inspect_repo(Path(args.repo), author_emails=emails)
+    payload = json.dumps(dossier, indent=2, sort_keys=True) + "\n"
+    if args.out:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(payload, encoding="utf-8")
+        print(json.dumps({"written": str(out_path), "schema": dossier["schema"]}, indent=2))
+    else:
+        print(payload, end="")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="powr", description="Verifiable developer proof-of-work")
     ap.add_argument("--version", action="version", version=__version__)
@@ -236,6 +323,37 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--bundle", help="a presentation bundle directory")
     p.add_argument("--profile", default="private", help="serve this profile from the vault when no bundle is given")
     p.set_defaults(fn=cmd_serve)
+
+    p = sub.add_parser("leak-check", help="scan repository files for private terms, secrets, emails, and local paths")
+    p.add_argument("paths", nargs="*", help="files or directories to scan (defaults to git-tracked files)")
+    p.add_argument("--staged", action="store_true", help="scan git-staged blobs from the index")
+    p.add_argument("--require-vault", action="store_true", help="fail if $POWR_HOME/config.toml is missing")
+    p.add_argument("--install-hook", choices=["pre-commit", "pre-push"], help="install a git hook in this repository")
+    p.add_argument("--force", action="store_true", help="overwrite an existing non-powr git hook")
+    p.set_defaults(fn=cmd_leak_check)
+
+    ont_p = sub.add_parser("ontology", help="validate, query, export, or check coverage against the shared ontology")
+    ont_sub = ont_p.add_subparsers(dest="ontology_cmd", required=True)
+    ont_sub.add_parser("validate", help="validate rules/*.toml referential integrity and fingerprinter coverage")
+    cov_p = ont_sub.add_parser("coverage", help="report ontology coverage and untagged third-party imports")
+    cov_p.add_argument("--repo", default=".", help="local repository path to inspect (default: current directory)")
+    cov_p.add_argument("--profile", help="configured vault profile to inspect instead of --repo")
+    dist_p = ont_sub.add_parser("distance", help="compute semantic distance between two technologies")
+    dist_p.add_argument("tech_a")
+    dist_p.add_argument("tech_b")
+    yr_p = ont_sub.add_parser("check-years", help="check whether a requested years-of-experience ask is possible")
+    yr_p.add_argument("tech")
+    yr_p.add_argument("years", type=float)
+    yr_p.add_argument("--as-of", help="reference date YYYY-MM or YYYY-MM-DD (default: today)")
+    exp_p = ont_sub.add_parser("export-json", help="export the shared ontology as JSON for browser or external tools")
+    exp_p.add_argument("--out", help="output JSON path (defaults to stdout)")
+    ont_p.set_defaults(fn=cmd_ontology)
+
+    p = sub.add_parser("inspect", help="zero-config local repo inspection emitting a powr-dossier/1 JSON")
+    p.add_argument("--repo", default=".", help="local git repository path (default: current directory)")
+    p.add_argument("--email", action="append", default=[], help="filter attribution to commit email(s) (repeatable)")
+    p.add_argument("--out", help="write dossier JSON to this file instead of stdout")
+    p.set_defaults(fn=cmd_inspect)
 
     args = ap.parse_args(argv)
     return args.fn(args)

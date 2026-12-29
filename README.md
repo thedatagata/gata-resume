@@ -6,7 +6,7 @@
 - **The core idea holds without the machinery.** Work out what someone can do from what they did, work out what a company needs from the problem it describes, and match the two in a shared vocabulary. That stays sound even if the credits, sealing and blockchain pieces all change.
 - **It pays off for you even at long odds.** As a marketplace that changes hiring, the odds are long, and the reason is employer adoption, not the concept. But the building is itself the kind of evidence the project argues for, and what you learn along the way is useful whether or not it becomes a product.
 
-Where this is heading, and what gets built next, is in [ROADMAP.md](ROADMAP.md).
+Where this is heading, and what gets built next, is in [ROADMAP.md](ROADMAP.md). For the full system architecture, data/privacy flow, `$0` decentralized cost model, and Engineering Knowledge Graph design, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## What exists today
 

@@ -251,6 +251,94 @@ def cmd_inspect(args: argparse.Namespace) -> int:
     return 0
 
 
+def _parse_as_of(value: str | None):
+    from datetime import date
+
+    if not value:
+        return None
+    parts = value.split("-")
+    return date(int(parts[0]), int(parts[1]) if len(parts) > 1 else 1, int(parts[2]) if len(parts) > 2 else 1)
+
+
+def cmd_check_jd(args: argparse.Namespace) -> int:
+    from powr.demand.translator import translate_jd
+
+    if args.file and args.file != "-":
+        text = Path(args.file).read_text(encoding="utf-8")
+    else:
+        text = sys.stdin.read()
+    spec = translate_jd(text, as_of=_parse_as_of(args.as_of), title=args.title)
+    payload = json.dumps(spec, indent=2, sort_keys=True) + "\n"
+    if args.out:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(payload, encoding="utf-8")
+        print(json.dumps({
+            "written": str(out_path),
+            "schema": spec["schema"],
+            "problems": spec["problems"],
+            "impossibleAsks": len(spec["impossibleAsks"]),
+            "diagnostics": len(spec["diagnostics"]),
+        }, indent=2))
+    else:
+        print(payload, end="")
+    return 0
+
+
+def cmd_match(args: argparse.Namespace) -> int:
+    from powr.match.ats_baseline import compare_ats_vs_powr
+    from powr.match.engine import rank_dossiers
+    from powr.match.interview_brief import generate_brief
+
+    spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
+    candidates = []
+    for idx, p in enumerate(args.dossier, start=1):
+        fp = Path(p)
+        dossier = json.loads(fp.read_text(encoding="utf-8"))
+        cid = fp.stem or f"candidate_{idx}"
+        candidates.append({"id": cid, "label": cid, "dossier": dossier})
+
+    if args.ats_compare:
+        if not args.jd_file:
+            raise SystemExit("--ats-compare requires --jd-file pointing to the raw posting text")
+        jd_text = Path(args.jd_file).read_text(encoding="utf-8")
+        output = compare_ats_vs_powr(jd_text, spec, candidates)
+    else:
+        output = {
+            "schema": "powr-match-batch/1",
+            "matches": rank_dossiers(spec, [(c["id"], c["dossier"]) for c in candidates]),
+        }
+
+    if args.brief:
+        output["interviewBriefs"] = {c["id"]: generate_brief(c["dossier"], spec=spec) for c in candidates}
+    print(json.dumps(output, indent=2, sort_keys=True))
+    return 0
+
+
+def cmd_brief(args: argparse.Namespace) -> int:
+    from powr.match.interview_brief import generate_brief
+
+    dossier = json.loads(Path(args.dossier).read_text(encoding="utf-8"))
+    spec = json.loads(Path(args.spec).read_text(encoding="utf-8")) if args.spec else None
+    print(json.dumps(generate_brief(dossier, spec=spec, max_prompts=args.max_prompts), indent=2, sort_keys=True))
+    return 0
+
+
+def cmd_demo(args: argparse.Namespace) -> int:
+    from powr.match.demo_fixtures import DEMO_JDS, build_demo_bundle, run_demo_scenario
+
+    if args.export_json:
+        bundle = build_demo_bundle()
+        out_path = Path(args.export_json)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(bundle, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        print(json.dumps({"written": str(out_path), "scenarios": sorted(DEMO_JDS), "personas": len(bundle["personas"])}, indent=2))
+        return 0
+    result = run_demo_scenario(args.scenario)
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="powr", description="Verifiable developer proof-of-work")
     ap.add_argument("--version", action="version", version=__version__)
@@ -354,6 +442,37 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--email", action="append", default=[], help="filter attribution to commit email(s) (repeatable)")
     p.add_argument("--out", help="write dossier JSON to this file instead of stdout")
     p.set_defaults(fn=cmd_inspect)
+
+    p = sub.add_parser("check-jd", help="translate a raw job posting or problem statement into a powr-problem-spec/1 JSON")
+    p.add_argument("file", nargs="?", default="-", help="path to JD text file, or '-' / omit to read stdin")
+    p.add_argument("--title", help="explicit job title override for diagnostic role-mismatch checks")
+    p.add_argument("--as-of", help="reference date YYYY-MM or YYYY-MM-DD for impossible-ask checks")
+    p.add_argument("--out", help="write problem spec JSON to this file instead of stdout")
+    p.set_defaults(fn=cmd_check_jd)
+
+    p = sub.add_parser("match", help="match one or more powr-dossier/1 JSONs against a powr-problem-spec/1")
+    p.add_argument("--spec", required=True, help="path to powr-problem-spec/1 JSON")
+    p.add_argument("--dossier", action="append", required=True, help="path to powr-dossier/1 JSON (repeatable)")
+    p.add_argument("--jd-file", help="raw JD text file (required with --ats-compare)")
+    p.add_argument("--ats-compare", action="store_true", help="include side-by-side plain Keyword ATS comparison")
+    p.add_argument("--brief", action="store_true", help="include Explain-Your-Work interview prompts per candidate")
+    p.set_defaults(fn=cmd_match)
+
+    p = sub.add_parser("brief", help="generate deterministic Explain-Your-Work interview prompts from a dossier")
+    p.add_argument("--dossier", required=True, help="path to powr-dossier/1 JSON")
+    p.add_argument("--spec", help="optional path to powr-problem-spec/1 JSON for problem context")
+    p.add_argument("--max-prompts", type=int, default=3, help="maximum prompts to emit (default: 3)")
+    p.set_defaults(fn=cmd_brief)
+
+    p = sub.add_parser("demo", help="run the 4-persona Keyword ATS vs. powr Kill-Shot demo or export demo JSON")
+    p.add_argument(
+        "--scenario",
+        default="misdiagnosed_data_scientist",
+        choices=["misdiagnosed_data_scientist", "impossible_ai_platform", "wishlist_k8s_backend"],
+        help="demo scenario to run",
+    )
+    p.add_argument("--export-json", help="write full demo bundle JSON (all personas + scenarios) to this path")
+    p.set_defaults(fn=cmd_demo)
 
     args = ap.parse_args(argv)
     return args.fn(args)

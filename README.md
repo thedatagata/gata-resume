@@ -22,6 +22,16 @@ It does not try to prove a human typed the code. Most code is written with AI no
 | What did the AI cost? | Tokens per pull request at published list prices, plus the cost of its later fixes |
 | Do you own the technology, or just work near it? | Commit share, Degree of Authorship and active quarters per technology, credited only where your added lines use what the file imports |
 | Did it ship? | Production deployments and release runs that contain your merges |
+| Are you orchestrating intentionally or blindly vibing? | Harness & context engineering (agent instructions, skills, MCP, AI review policies), deterministic guardrails (secret scanners, linters, CI/release workflows, test co-change), architectural specs, system-layer breadth, and solo-vs-team collaboration |
+
+### What this separates in the AI era
+
+Instead of treating AI usage as binary ("AI = bad" vs. "human = good"), `powr` separates four distinct working styles without ever collapsing them into a single 0–100 score:
+
+- **Domain-mastery AI-native architect:** Multi-contributor team delivery, multiple active quarters, multi-layer structural ownership, and full harness + deterministic guardrails (skills, automated review configs, secret scanning, linters, CI/release pipelines, high test co-change). *(Private core-domain calibration stays strictly local in `~/.powr`; public demos use synthetic personas.)*
+- **Disciplined builder in an unfamiliar domain:** Solo repository, single quarter, high AI assistance, *still* backed by clear specs, linters, tests, and verification suites. **This repository (`gata-resume`) is itself a real public example**—built with AI in an unfamiliar cryptography/blockchain domain, showing disciplined 0-to-1 execution while honestly reporting `self_attested_solo` and 1 active quarter instead of pretending to be five years of production blockchain ownership.
+- **Hands-on specialist:** Lower AI delegation, deep multi-quarter structural ownership in 1–2 architectural layers, team PR history, and strong tests/guardrails.
+- **Unharnessed solo vibe coder / keyword stuffer:** Solo AI-generated code with zero harness files, zero guardrails, zero tests, and superficial edits—the exact profile that passes a string-matching keyword ATS by listing buzzwords, and gets caught immediately by `powr`.
 
 ## What is proven, and what is not
 
@@ -58,8 +68,20 @@ Private inputs and outputs live in a vault (`~/.powr`), never in this repository
 
 ## Quick start
 
+### Try it in 30 seconds (no vault config required)
+
 ```bash
 uv sync
+uv run powr inspect --repo .                   # zero-config powr-dossier/1 JSON for any local git repo
+uv run powr ontology coverage --repo .         # covered tech families + untagged 3rd-party imports
+uv run powr ontology distance react preact     # semantic distance lookup in the shared ontology
+uv run powr ontology check-years dagster 10    # impossible-ask detector against sourced release dates
+uv run powr leak-check                         # scan tracked files for private terms, secrets, emails, paths
+```
+
+### Full sealed vault pipeline
+
+```bash
 cp config.example.toml ~/.powr/config.toml     # then edit it
 uv run powr doctor                             # tools, flags, log retention
 uv run powr archive  --profile private         # copy agent logs into the vault
@@ -95,17 +117,14 @@ Every test runs against a synthetic repository built by `tests/fixtures/make_fix
 
 ## Status
 
-This is a proof of concept. Working: ingestion, attribution, durability, ownership, shipping signals, sealing, OpenTimestamps, off-chain EAS attestation chain, presentation and verification, MCP server, site builder with leak check.
+This is a working proof of concept. Built today: ingestion, attribution, durability, ownership, shipping signals, sealing, OpenTimestamps, off-chain EAS attestation chain, presentation and verification, MCP server, site builder with leak check, repository leak-guard CLI + git hook (`powr leak-check`), shared open-source ontology + coverage report (`powr ontology`), and zero-config AI-native working-style inspection (`powr inspect`).
 
-Not done yet:
+Next up (see [ROADMAP.md](ROADMAP.md)):
 
-- On-chain EAS timestamp (`multiTimestamp`): implemented, needs a funded wallet.
-- zkTLS: `powr` can attach and hash-check a proof made with TLSNotary or Reclaim; it does not generate or verify one.
-- Revocation list (Bitstring Status List) and pull-request maturity are not implemented.
-- Only Claude Code logs are parsed. Clone detection is exact clones only.
-- The red-team suite proves that injected and clean histories produce identical outputs; it does not query a live screening model.
-
-[ROADMAP.md](ROADMAP.md) has the full status by phase, the order for finishing these, and the direction after v1.
+- Problem-first JD translator, wishlist BS detector, AI-native matcher + side-by-side Keyword ATS Kill-Shot, and Explain-Your-Work interview brief (Sprint 2).
+- $0 client-side static GitHub Pages web app running the JD detector and local dossier matcher entirely in browser JS (Sprint 3).
+- Frozen v1 JSON schemas (`powr-dossier/1`, `powr-problem-spec/1`) and contributor rails (Sprint 4).
+- Org-hosted GitHub Action confirmation and decentralized openings / blind pairwise RL calibration (Post-Launch Milestones 5–6).
 
 ## What changed when the design met a real workflow
 

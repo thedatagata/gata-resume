@@ -24,7 +24,7 @@ Specifically, the system is designed to resolve four signal failures that resume
 
 ## Where things stand
 
-The core local evidence and sealing engine is built and tested. The shared ontology, AI-orchestration working-style signals, problem-first hiring side, zero-leak organization confirmation, and reciprocal participation loop are not built yet.
+The core local evidence and sealing engine, private-term leak guard, shared open-source ontology, zero-config working-style analyzer (`powr inspect`), Problem-First JD Translator (`powr check-jd`), AI-native matcher + Keyword ATS baseline (`powr match`), Explain-Your-Work interview brief (`powr brief`), and 4-persona Kill-Shot demo (`powr demo`) are built and tested. The $0 client-side GitHub Pages web app, frozen v1 JSON schemas, zero-leak organization confirmation, and reciprocal participation loop are next.
 
 | Area | State |
 |---|---|
@@ -37,11 +37,11 @@ The core local evidence and sealing engine is built and tested. The shared ontol
 | Private-term repository guard (CLI + git hook) | Built |
 | Shared ontology: technology families, distances, first-release dates, diagnostic problem classes | Built |
 | AI-orchestration, harness/guardrail, system-breadth, and collaboration signals (`powr inspect`) | Built |
-| Problem-first JD translator, wishlist BS detector, and typed Problem Spec Object | Not built |
-| AI-native matcher, keyword-ATS baseline comparison, and Explain-Your-Work interview brief | Not built |
+| Problem-first JD translator, wishlist BS detector, and typed Problem Spec Object (`powr check-jd`) | Built |
+| AI-native matcher, keyword-ATS baseline comparison, and Explain-Your-Work interview brief (`powr match`, `powr brief`) | Built |
 | Zero-leak confirmation: deterministic recompute check, org signature, org-hosted GitHub Action / container | Not built |
 | Reciprocal participation ledger and blind pairwise RL calibration | Not built |
-| Multi-persona synthetic fixture suite for tests and public demo | Not built (a small test fixture exists) |
+| Multi-persona demo personas and broken JD fixtures (`powr demo`) | Built |
 
 Known limits of what is built: only Claude Code logs are parsed; clone detection currently runs `--kind exact` only (missing Type-2/Type-3 AI clones); import-bound AST ownership misses SDKs wrapped behind internal helper modules; `rules/default.toml` currently covers ~35 technologies; signals that depend on `CODEOWNERS` or signed policy are reported as absent; evidence exists only for work that lands in a repository while access remains; the enrolled repository set is fixed at genesis; and no command yet recomputes and compares someone else's presented record.
 
@@ -67,6 +67,15 @@ Built on the existing `powr` durability, ownership, and sealing engine, extended
 - **System-layer breadth vs. specialist depth.** Distinct architectural layers touched structurally (infrastructure as code, orchestration, ingestion, transformation/modeling, semantic/BI, backend services, web frontend, CI/CD, agent harness).
 - **Solo vs. team context.** Number of human contributors, share of units reviewed or merged by someone else, shared CI/release workflows, and whether the record is organization-confirmed or solo-attested.
 - **Working-style levers (optional, when session logs exist).** Delegation volume, human steering/correction patterns, time from first turn to merge, and amortized token/cost profile—explicitly supporting both an *AI-pilled architect orchestrating agents for team-sized solo output* and a *token-efficient hands-on specialist*.
+
+Together, these axes avoid a crude "used AI vs. wrote by hand" binary and cleanly separate four real-world profiles:
+
+| Profile | What git + harness signals show | What it tells a hiring team |
+|---|---|---|
+| **Domain-mastery AI-native architect** | Multi-contributor team delivery, multiple active quarters, 4+ architectural layers, full harness + deterministic guardrails (skills, AI review policy, secret scanning, linters, CI/release pipelines, high test co-change) | Can architect and own a production platform in their core domain while multiplying output with agents |
+| **Disciplined builder in an unfamiliar domain** | Solo repo, 1 active quarter, high AI co-authorship, **still disciplined** (agent instructions, specs, linter, automated tests, red-team suite) — *this public `gata-resume` repository is a real, verifiable example built in an unfamiliar cryptography/blockchain domain* | High-agency 0-to-1 builder who can learn and ship tested software outside their home stack—without falsely claiming multi-quarter production ownership in that domain |
+| **Hands-on specialist** | Lower AI delegation, deep multi-quarter structural ownership in 1–2 layers, team PR reviews, strong tests and guardrails | Deep specialist craft in a focused layer of the stack |
+| **Unharnessed solo vibe coder / keyword stuffer** | Solo repo, AI-generated code, 0 harness pillars, 0 guardrails, 0 tests, superficial/leaf edits only | Can fool a keyword ATS by listing buzzwords, but immediately exposed by missing ownership and guardrails |
 
 ### Ontological Problem Object (hiring side)
 
@@ -142,7 +151,7 @@ The next piece of work is the first unfinished item below. The immediate goal is
 - **2.1 Problem-First JD Translator & Wishlist BS Detector (`powr check-jd`).** Deterministic parser turning any pasted job posting or plain-English problem into `powr-problem-spec/1` with impossible asks, diagnostic role corrections, working-style levers, and required compensation/budget range. Validated on 15–25 real public JDs.
 - **2.2 AI-Native Matcher & Keyword-ATS Baseline (`powr match`).** Match `powr-dossier/1` against `powr-problem-spec/1` using family distances and working-style levers with typed explanations and zero composite score—side-by-side against a plain keyword-matching ATS baseline.
 - **2.3 Explain-Your-Work Interview Brief.** Generate 2–3 neutral architectural prompts from deterministic recent unit facts (Tier-1 links from `src/powr/durability/cascades.py`, high 21-day rework units, major structural changes, and core owned subsystems from `src/powr/durability/metrics.py` and `src/powr/ownership/doa.py`); strictly human-only isolation.
-- **2.4 Multi-persona calibration & public OSS spot-check.** Validate working-style signals on 10–15 diverse public OSS repos (AI-native, team backend/data/infra/frontend, solo indie) and locally on a private profile (kept strictly in `~/.powr`, never published). Build 4 canonical synthetic personas (*AI-Native Solution Architect*, *Hands-On Specialist*, *Solo Vibe Coder*, *Superficial "5-Year K8s" Keyword Stuffer*) for automated tests and the public demo.
+- **2.4 Multi-persona calibration & public OSS spot-check.** Validate working-style signals on 10–15 diverse public OSS repos (AI-native, team backend/data/infra/frontend, solo indie) and locally on a private core-domain profile (kept strictly in `~/.powr`, never published). Build the four canonical demo personas—a purely synthetic **Domain-Mastery AI-Native Architect** (calibrated locally without exposing private repos), a **Disciplined Builder in an Unfamiliar Domain** (grounded directly in this public `gata-resume` repo), a **Hands-On Specialist**, and an **Unharnessed Solo Vibe Coder / Keyword Stuffer**—for automated tests and the public demo.
 
 ### Sprint 3 — $0 Client-Side Decentralized Web App (GitHub Pages)
 
@@ -161,6 +170,7 @@ The next piece of work is the first unfinished item below. The immediate goal is
 - **5.1 Per-unit technology tags & clone upgrade.** Write `unit_tech` tags into newly sealed unit leaves (`build_unit_records` in `src/powr/durability/metrics.py`) without rewriting earlier sealed epochs, and evaluate enabling Type-2/Type-3 clone kinds in `src/powr/durability/duplication.py` (versioned in `CONFIG_ID`).
 - **5.2 Deterministic recompute check & signed factual confirmation.** Recompute git-verifiable figures at a pinned `head_sha` and `observed_at` (accounting for merge/squash/rebase), separating self-reported AI logs, and store the reviewer's signed confirmation beside the seal (`src/powr/seal/keys.py`, `src/powr/seal/sdjwt.py`).
 - **5.3 Org-hosted GitHub Action / container.** Reusable GitHub Action so client organizations confirm fractional or team work inside their own GitHub boundary for $0 without private code leaving their repo.
+- **5.4 Optional PR-comprehension check (CI/CD learning gate).** An optional GitHub Action / local CLI that reviews a PR diff and asks the author 3–4 architectural, blast-radius, and failure-mode questions (with teaching feedback on gaps) before requesting human review or merging—useful standalone for learning what AI agents ship, and optionally recordable as an extra signal/standing lever alongside proof-of-work commits.
 
 ### Post-Launch Milestone 6 — Decentralized Openings Feed, Reciprocal Loop & Blind RL Calibration
 
